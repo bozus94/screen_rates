@@ -35,9 +35,9 @@ Google Sheet → Apps Script /exec (por agencia) → CSV
 
 ### Origen y transporte
 
-- Cada agencia tiene un Web App de Google Apps Script que responde texto CSV. Los endpoints de
-  agencias están en `agencyList` dentro de `index.html`; `export.html` utiliza el endpoint por
-  defecto.
+- Cada agencia tiene un Web App de Google Apps Script que responde texto CSV. Las claves, nombres,
+  endpoints y clave predeterminada están en `agency-config.js` (`window.GSAgencyConfig`); `index.html`
+  y `export.html` cargan esa configuración. Los endpoints son públicos al servirse desde el cliente.
 - Las peticiones añaden `?nocache=<timestamp>`.
 - `index.html` usa XMLHttpRequest salvo en el modelo `s4-tizen24`, que usa JSONP. `export.html` usa
   XMLHttpRequest.
@@ -153,10 +153,11 @@ La detección usa `navigator.userAgent`: `Maple2012` → `s2-maple`; `Tizen 2.4`
 - Una tarjeta con `No disponible` recibe la clase `disabled`, que reduce tamaño de tipografía y color.
 - `export.html` consume la misma regla compartida; la divergencia anterior quedó resuelta en P7.
 
-`getAgencyFromURL` procesa manualmente `?agency=` y devuelve `default` si la clave no existe en
-`agencyList`. `setAgencyName` escribe el nombre y `getCsvUrl` obtiene el endpoint. La agencia
-`default` tiene nombre vacío intencionalmente: `/index.html` sirve como página de prueba sin cabecera
-de agencia; cada pantalla Tizen de producción se configura con `?agency=<clave>` (P9).
+`getAgencyFromURL` procesa manualmente `?agency=` y devuelve la clave predeterminada de
+`window.GSAgencyConfig` si el valor no existe en `agencyList` (alias de `agencies`). `setAgencyName`
+escribe el nombre y `getCsvUrl` obtiene el endpoint del catálogo compartido. La agencia predeterminada
+tiene nombre vacío intencionalmente: `/index.html` sirve como página de prueba sin cabecera de
+agencia; cada pantalla Tizen de producción se configura con `?agency=<clave>` (P9).
 
 ## 4. `export.html` — tarjeta de tasa PNG
 
@@ -215,10 +216,9 @@ heredados de `rules.html` (P3).
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
 usan emojis de bandera escritos en el HTML.
 
-Las páginas de datos aún tienen configuración de endpoint y mapeo de filas por separado; comparten
-tokenizador CSV y formato de tasas en `shared-data.js` (P2, parcialmente resuelto). Las once URLs de
-Apps Script están embebidas en `index.html` (P19). `wrangler.jsonc` publica la carpeta completa,
-incluidas las páginas internas.
+Las páginas de datos comparten el catálogo de agencias en `agency-config.js` y las utilidades de CSV,
+escape HTML y formato de tasas en `shared-data.js`; el mapeo de filas permanece por página (P2,
+parcialmente resuelto). `wrangler.jsonc` publica la carpeta completa, incluidas las páginas internas.
 
 ## 8. Convenciones observadas en el código
 
@@ -247,8 +247,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 - **P1 — HTML monolítico:** CSS y JavaScript de interfaz siguen en línea en `index.html` (aprox. 600
   líneas CSS y 675 líneas JS). `shared-data.js` contiene utilidades de datos y escape HTML; no hay
   hoja de estilos común.
-- **P2 — Duplicación parcial de datos:** endpoints y mapeo de filas siguen definidos por página;
-  tokenización CSV, conversión, escape HTML y formato de tasas se comparten en `shared-data.js`.
+- **P2 — Duplicación parcial de datos:** las páginas comparten las agencias en `agency-config.js` y
+  las utilidades de CSV en `shared-data.js`; el mapeo de filas y la selección de datos siguen propios.
 - **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
   prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
   de marca vigente.
@@ -274,9 +274,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   diagnóstico específico en las dos secciones vacías si no está presente. No cambia el contrato CSV.
 - **P14 — Resuelto:** `meta refresh` usa `content="3600"` para recargar la página cada hora. La
   actualización independiente de datos se programa cada 15 min (`900000` ms).
-- **P19 — Endpoints de agencias embebidos:** once URLs de despliegue Apps Script están en
-  `index.html`; modificar agencias requiere editar y volver a publicar la pantalla y expone esas
-  URLs en el HTML servido.
+- **P19 — Resuelto parcialmente:** catálogo de agencias centralizado en `agency-config.js`, consumido
+  por `index.html` y `export.html`. Cambiar una agencia ya no requiere editar el código de las páginas;
+  el archivo sigue publicándose y sus URLs son visibles en el navegador, por ser una aplicación estática.
 - **P20 — Selector de exportación no muestra banderas:** `data.code.substring(0,2)` produce texto
   como `HN` o `CO`, no un emoji ni una imagen de bandera.
 - **P21 — Reintento vuelve a mostrar loader:** tras un error posterior a la carga inicial,

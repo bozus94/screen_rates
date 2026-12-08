@@ -4,8 +4,9 @@ Sitio estático para las pantallas de cartelería digital de G&S Envíos. Muestr
 dinero por país y tipos de cambio de divisas, permite exportar una tarjeta de tasa como imagen e
 incluye dos páginas internas para consultar el sistema de diseño.
 
-Cada página se sirve directamente. `index.html` y `export.html` cargan `shared-data.js` para
-compartir el parseo CSV, el escape HTML y el formato de tasas; la presentación de cada página sigue siendo propia.
+Cada página se sirve directamente. `index.html` y `export.html` cargan `agency-config.js` para
+compartir el catálogo de agencias y `shared-data.js` para procesar CSV, escapar HTML y formatear
+tasas; la presentación de cada página sigue siendo propia.
 El proyecto no tiene proceso de compilación, gestor de paquetes, tests ni pipeline.
 
 ## Páginas
@@ -47,7 +48,7 @@ comandos ni scripts de despliegue.
 | URL | Resultado |
 | --- | --- |
 | `/index.html` | Página de prueba sin agencia; la cabecera queda vacía intencionalmente. En producción, cada pantalla usa `?agency=<clave>`. |
-| `/index.html?agency=badalona` | Pantalla usando la agencia indicada; las claves están en `agencyList` dentro de `index.html`. |
+| `/index.html?agency=badalona` | Pantalla usando la agencia indicada; las claves están en `agency-config.js`. |
 | `/export.html` | Tarjeta del primer país devuelto por el CSV. |
 | `/export.html?pais=<clave>` | Preselecciona el país indicado por su clave. |
 
@@ -57,6 +58,7 @@ comandos ni scripts de despliegue.
 screen_rates/
 ├── index.html              Pantalla de cartelería (CSS y JavaScript en línea)
 ├── export.html             Generador de tarjeta PNG
+├── agency-config.js        Catálogo público de agencias compartido (ES5)
 ├── shared-data.js          Parser CSV, escape HTML y formato de tasas compartidos (ES5)
 ├── themes.html             Visor de temas
 ├── rules.html              Visor visual y bloque .cursorrules copiable

@@ -129,10 +129,11 @@
         <button id="download-btn" class="btn-download">📸 Exportar como imagen</button>
     </div>
 
+    <script src="agency-config.js"></script>
     <script src="shared-data.js"></script>
     <script>
         (() => {
-            const CSV_URL = 'https://script.google.com/macros/s/AKfycbwmNgg2V8PzcWHrOXSD8mNA4MALz46u50xb9Ol15Svj5D5A1bDOvKxLUs2krySTT8Behg/exec';
+            const CSV_URL = window.GSAgencyConfig.agencies[window.GSAgencyConfig.defaultKey].url;
 
             let ratesData = null;
             let currentCountry = 'hn';

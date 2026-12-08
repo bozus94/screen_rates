@@ -26,7 +26,7 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | Necesidad | Ubicación o acción |
 | --- | --- |
 | Cambiar una tasa o activar/desactivar un país | Hoja de cálculo de origen; no es un cambio de código. |
-| Añadir o cambiar una agencia | `agencyList` en `index.html` (clave, nombre y URL `/exec`). |
+| Añadir o cambiar una agencia | `agency-config.js` (`window.GSAgencyConfig.agencies`: clave, nombre y URL `/exec`). |
 | Cabecera vacía en `/index.html` sin `?agency=` | Comportamiento intencional de la página de prueba. Las pantallas de producción incluyen `?agency=<clave>`; no añadas un nombre por defecto. |
 | Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
 | Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
@@ -44,8 +44,8 @@ datos; comprueba el resultado en `index.html` y `export.html` al modificarlos.
 ## 3. Restricciones del repositorio
 
 - **Mantén la estructura existente.** No crees carpetas `css/`, `js/` o `src/`, ni renombres archivos.
-  Las páginas mantienen su propio HTML, estilos e interfaz. `shared-data.js` es el helper común
-  autorizado para CSV y tasas; cualquier nueva extracción compartida requiere petición expresa.
+  Las páginas mantienen su propio HTML, estilos e interfaz. `shared-data.js` centraliza utilidades de
+  CSV, escape HTML y tasas; `agency-config.js` contiene el catálogo público de agencias compartido.
 - **No añadas dependencias.** No incorpores npm, frameworks, bundlers ni librerías. La única
   dependencia externa admitida es `html2canvas` por CDN en `export.html`, que ya existe.
 - **No elimines ni vacíes archivos o assets** por parecer no utilizados. Algunos se referencian de
@@ -77,6 +77,13 @@ datos; comprueba el resultado en `index.html` y `export.html` al modificarlos.
   `GSRateData.formatShipmentRate` y `GSRateData.escapeHTML`; `index.html` y `export.html` dependen
   de este archivo.
 - No traslades aquí transporte de red, acceso a endpoints ni código de interfaz.
+
+### `agency-config.js` — catálogo compartido de agencias
+
+- JavaScript ES5, cargado antes del código de `index.html` y `export.html`.
+- Mantén `window.GSAgencyConfig.defaultKey` y `window.GSAgencyConfig.agencies`; cada entrada contiene
+  `name` y `url`.
+- Los endpoints del navegador son públicos. No guardes secretos ni cambies las URL sin autorización.
 
 ### `export.html`, `themes.html` y `rules.html`
 

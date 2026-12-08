@@ -401,3 +401,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo JavaScript ES5 en `index.html`; no cambia HTML visible, rutas SVG, XHR/JSONP ni datos.
 - **Verificación realizada:** revisión estática del recorrido de precarga, caché y aplicación a nodos; `git diff --check`. No se hizo prueba visual ni medición de red en Tizen.
 - **Reversión:** usar `CHG-20261208-P18-001`; quitar `flagImageCache`, `applyFlagImage`, `finishFlagImageLoad` y `preloadFlagImages` de `index.html`; restaurar el cuerpo anterior de `probeFlagImage` que crea `new Image()` en cada llamada; quitar la llamada a `preloadFlagImages()` en `init`. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de renderizado, del asset de banderas y P18. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P19-001 — Centralizar el catálogo de agencias
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `agency-config.js` (nuevo), `index.html`, `export.html`, `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** las diez URL de Apps Script y nombres de agencia estaban duplicados entre el mapa de `index.html` y la URL predeterminada de `export.html`.
+- **Cambio:** se creó `window.GSAgencyConfig` con `defaultKey` y las entradas `name`/`url`. Ambas páginas cargan el archivo; `index.html` usa el catálogo para seleccionar nombre y endpoint, y `export.html` usa el endpoint predeterminado. Se conservaron los valores y el comportamiento existentes. El catálogo es público y no oculta los endpoints.
+- **Compatibilidad:** `agency-config.js` usa ES5 y se carga antes del código de ambas páginas. No se cambió el contrato CSV, ningún endpoint ni el transporte XHR/JSONP.
+- **Verificación realizada:** revisión estática de las diez entradas, coincidencia entre el endpoint predeterminado y el que usaba `export.html`, orden de carga y referencias; `git diff --check`. No se hizo prueba de carga en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P19-001`; restaurar en `index.html` el objeto `agencyList` previo y retirar la asignación desde `window.GSAgencyConfig`, cambiar las referencias a `agencyConfig.defaultKey` a `"default"` y quitar la etiqueta de `agency-config.js`; en `export.html`, restaurar la URL literal de `CSV_URL` y quitar la etiqueta del catálogo; eliminar `agency-config.js`. En `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones anteriores del catálogo y P19. Eliminar únicamente esta entrada del log.
