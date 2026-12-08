@@ -12,18 +12,19 @@
         rel="stylesheet" />
     <style>
         :root {
-            --azul-corp: #0D3B8E;
-            --azul-profundo: #071F4A;
-            --amarillo: #F2B705;
+            --azul-corp: #0167A2;
+            --azul-profundo: #07304A;
+            --naranja-corp: #F27D16;
             --blanco: #FFFFFF;
-            --gris: #F2F2F2;
-            --texto: #1a1a1a;
-            --texto-sec: #6B7280;
-            --borde: #E5E7EB;
+            --gris-claro: #F2F2F2;
+            --gris-medio: #D9D9D9;
+            --texto: #07304A;
+            --texto-sec: #07304A;
+            --borde: #D9D9D9;
             --sidebar-w: 280px;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --shadow-sm: 0 1px 3px rgba(7, 48, 74, 0.06);
+            --shadow-md: 0 4px 12px rgba(7, 48, 74, 0.08);
+            --shadow-lg: 0 8px 24px rgba(7, 48, 74, 0.12);
             --radius: 10px;
             --transition: 0.2s ease;
         }
@@ -42,7 +43,7 @@
             font-family: "Poppins", "Segoe UI", Arial, sans-serif;
             color: var(--texto);
             line-height: 1.7;
-            background: #fafbfc;
+            background: var(--blanco);
             display: flex;
             min-height: 100vh;
         }
@@ -61,7 +62,7 @@
             display: flex;
             flex-direction: column;
             gap: 24px;
-            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            box-shadow: 4px 0 20px rgba(7, 48, 74, 0.15);
         }
 
         .sidebar__brand {
@@ -73,7 +74,7 @@
         }
 
         .sidebar__brand span {
-            color: var(--amarillo);
+            color: var(--naranja-corp);
         }
 
         .sidebar__nav {
@@ -98,7 +99,7 @@
         .sidebar__nav a:hover,
         .sidebar__nav a.sidebar__nav--active {
             background: rgba(255, 255, 255, 0.10);
-            color: var(--amarillo);
+            color: var(--naranja-corp);
         }
 
         .sidebar__nav--sub {
@@ -143,7 +144,7 @@
         }
 
         .cover__logo span {
-            color: var(--amarillo);
+            color: var(--naranja-corp);
         }
 
         .cover__title {
@@ -163,7 +164,7 @@
         .cover__divider {
             width: 100px;
             height: 4px;
-            background: linear-gradient(90deg, var(--amarillo), #D4A017);
+            background: linear-gradient(90deg, var(--naranja-corp), var(--gris-medio));
             border-radius: 2px;
             margin-bottom: 32px;
         }
@@ -176,7 +177,7 @@
         }
 
         .cover__badge {
-            background: var(--gris);
+            background: var(--gris-claro);
             padding: 8px 18px;
             border-radius: 20px;
             font-size: 13px;
@@ -196,7 +197,7 @@
             color: var(--azul-corp);
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 3px solid var(--amarillo);
+            border-bottom: 3px solid var(--naranja-corp);
             position: relative;
         }
 
@@ -207,7 +208,7 @@
             color: var(--azul-profundo);
             margin: 28px 0 12px 0;
             padding-left: 14px;
-            border-left: 4px solid var(--amarillo);
+            border-left: 4px solid var(--naranja-corp);
         }
 
         h3 {
@@ -233,7 +234,7 @@
         }
 
         .card--highlight {
-            border-left: 4px solid var(--amarillo);
+            border-left: 4px solid var(--naranja-corp);
         }
 
         .table-wrapper {
@@ -283,11 +284,11 @@
         }
 
         li::marker {
-            color: var(--amarillo);
+            color: var(--naranja-corp);
         }
 
         code {
-            background: #f4f5f7;
+            background: var(--gris-claro);
             padding: 2px 8px;
             border-radius: 4px;
             font-family: "SF Mono", "Courier New", monospace;
@@ -297,8 +298,8 @@
         }
 
         pre {
-            background: #1a1f2e;
-            color: #e0e0e0;
+            background: var(--azul-profundo);
+            color: var(--blanco);
             padding: 16px 20px;
             border-radius: var(--radius);
             overflow-x: auto;
@@ -309,7 +310,7 @@
 
         pre code {
             background: none;
-            color: #e0e0e0;
+            color: var(--blanco);
             padding: 0;
             font-size: 12px;
         }
@@ -324,7 +325,7 @@
             width: 16px;
             height: 16px;
             border-radius: 4px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(7, 48, 74, 0.1);
             flex-shrink: 0;
         }
 
@@ -373,14 +374,14 @@
         }
 
         .top-btn:hover {
-            background: var(--amarillo);
+            background: var(--naranja-corp);
             color: var(--azul-profundo);
             transform: translateY(-2px);
         }
 
         .new-badge {
             display: inline-block;
-            background: var(--amarillo);
+            background: var(--naranja-corp);
             color: var(--azul-profundo);
             font-size: 10px;
             font-weight: 700;
@@ -401,18 +402,18 @@
         }
 
         .tag--prohibited {
-            background: #FEE2E2;
-            color: #991B1B;
+            background: var(--gris-claro);
+            color: var(--azul-profundo);
         }
 
         .tag--allowed {
-            background: #D1FAE5;
-            color: #065F46;
+            background: var(--gris-medio);
+            color: var(--azul-profundo);
         }
 
         /* ========== EDITOR DE CÓDIGO ========== */
         .code-editor {
-            background: #1a1f2e;
+            background: var(--azul-profundo);
             border-radius: var(--radius);
             overflow: hidden;
             box-shadow: var(--shadow-lg);
@@ -420,7 +421,7 @@
         }
 
         .code-editor__header {
-            background: #2d3340;
+            background: var(--azul-corp);
             padding: 10px 16px;
             display: flex;
             justify-content: space-between;
@@ -440,15 +441,15 @@
         }
 
         .code-editor__dot--red {
-            background: #FF5F56;
+            background: var(--azul-corp);
         }
 
         .code-editor__dot--yellow {
-            background: #FFBD2E;
+            background: var(--naranja-corp);
         }
 
         .code-editor__dot--green {
-            background: #27C93F;
+            background: var(--gris-medio);
         }
 
         .code-editor__title {
@@ -476,8 +477,8 @@
         }
 
         .code-editor__copy.copied {
-            background: #065F46;
-            border-color: #065F46;
+            background: var(--azul-profundo);
+            border-color: var(--azul-profundo);
             color: #FFFFFF;
         }
 
@@ -489,7 +490,7 @@
             font-family: "SF Mono", "Courier New", monospace;
             font-size: 13px;
             line-height: 1.8;
-            color: #e0e0e0;
+            color: #FFFFFF;
             text-align: left;
             white-space: pre;
             word-break: normal;
@@ -509,7 +510,7 @@
             }
 
             body {
-                background: #fff;
+                background: var(--blanco);
             }
 
             @page {
@@ -559,7 +560,7 @@
                 <li><a href="#ayuda-ia">6. Ayuda IA</a></li>
             </ul>
         </nav>
-        <div class="sidebar__footer">v3.0 &middot; Julio 2024</div>
+        <div class="sidebar__footer">v3.0 &middot; Diciembre 2026</div>
     </aside>
 
     <main class="main">
@@ -584,7 +585,14 @@
         <!-- 1. REGLAS GENERALES -->
         <section id="reglas-generales">
             <h1>1. Reglas generales compartidas</h1>
-            <p>Estas reglas aplican a <strong>todos</strong> los temas GSEnvios.</p>
+            <p>Este visor reúne ejemplos de temas. Las reglas normativas de marca están en la biblioteca
+                central enlazada aquí.</p>
+            <p class="card card--highlight"><strong>Fuente normativa:</strong> consulta la
+                <a href="https://github.com/bozus94/gsenvios-brand/blob/60b2fab9b453b00b05305be717fa7b807a9241ee/IDENTITY.md">identidad central</a>
+                y la <a href="https://github.com/bozus94/gsenvios-brand/blob/60b2fab9b453b00b05305be717fa7b807a9241ee/THEMES.md">guía de temas</a>.
+                Este visor conserva muestras y documentación heredada; no sustituye esas fuentes ni las
+                restricciones locales de <code>AGENTS.md</code>.
+            </p>
 
             <h2>1.1. Paleta de colores base</h2>
             <div class="table-wrapper">
@@ -596,20 +604,20 @@
                     </tr>
                     <tr>
                         <td>Azul corporativo</td>
-                        <td><code>#0D3B8E</code></td>
-                        <td><span class="swatch"><span class="swatch__dot" style="background:#0D3B8E;"></span></span>
+                        <td><code>#0167A2</code></td>
+                        <td><span class="swatch"><span class="swatch__dot" style="background:#0167A2;"></span></span>
                         </td>
                     </tr>
                     <tr>
                         <td>Azul profundo</td>
-                        <td><code>#071F4A</code></td>
-                        <td><span class="swatch"><span class="swatch__dot" style="background:#071F4A;"></span></span>
+                        <td><code>#07304A</code></td>
+                        <td><span class="swatch"><span class="swatch__dot" style="background:#07304A;"></span></span>
                         </td>
                     </tr>
                     <tr>
-                        <td>Amarillo dorado</td>
-                        <td><code>#F2B705</code></td>
-                        <td><span class="swatch"><span class="swatch__dot" style="background:#F2B705;"></span></span>
+                        <td>Naranja corporativo</td>
+                        <td><code>#F27D16</code></td>
+                        <td><span class="swatch"><span class="swatch__dot" style="background:#F27D16;"></span></span>
                         </td>
                     </tr>
                     <tr>
@@ -622,6 +630,12 @@
                         <td>Gris claro</td>
                         <td><code>#F2F2F2</code></td>
                         <td><span class="swatch"><span class="swatch__dot" style="background:#F2F2F2;"></span></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Gris medio</td>
+                        <td><code>#D9D9D9</code></td>
+                        <td><span class="swatch"><span class="swatch__dot" style="background:#D9D9D9;"></span></span>
                         </td>
                     </tr>
                 </table>
@@ -654,15 +668,15 @@
                 </table>
             </div>
 
-            <h2>1.3. Regla del amarillo</h2>
+            <h2>1.3. Reglas de uso de la paleta</h2>
             <div class="card">
                 <ul>
-                    <li><strong>Uso:</strong> Solo valores, bordes de acento, botones primarios, indicadores.</li>
-                    <li><strong>Prohibido:</strong> Fondo principal. Demasiados elementos simultáneos.</li>
-                    <li><strong>Sobre fondo oscuro:</strong> ✅ Permitido.</li>
-                    <li><strong>Sobre fondo claro:</strong> ❌ Prohibido. Usar <code>#0D3B8E</code> o
-                        <code>#071F4A</code>.
-                    </li>
+                    <li><strong>Azul corporativo:</strong> color predominante.</li>
+                    <li><strong>Azul profundo:</strong> contraste y profundidad.</li>
+                    <li><strong>Naranja corporativo:</strong> destacar elementos importantes.</li>
+                    <li><strong>Blanco:</strong> limpieza y contraste.</li>
+                    <li><strong>Gris claro y gris medio:</strong> fondos y elementos secundarios.</li>
+                    <li><strong>Restricción:</strong> no utilizar colores fuera de la paleta oficial.</li>
                 </ul>
             </div>
 
@@ -696,11 +710,10 @@
             <div class="card">
                 <ul>
                     <li>Colores fuera de la paleta oficial</li>
-                    <li>Rojo, verde, morado</li>
                     <li>Efectos de galaxia, cosmos o partículas</li>
                     <li>Brillo excesivo o elementos decorativos innecesarios</li>
                     <li>Sobrecargar la interfaz</li>
-                    <li>Amarillo como color dominante</li>
+                    <li>Colores fuera de la paleta oficial</li>
                     <li>Modificar el logo original</li>
                 </ul>
             </div>
@@ -710,27 +723,6 @@
         <section id="tema-oficial">
             <h1>2. Tema GSEnvíos - Oficial</h1>
             <p>Tema principal para web corporativa, landing pages y dashboards.</p>
-
-            <h2>Colores exclusivos</h2>
-            <div class="table-wrapper">
-                <table>
-                    <tr>
-                        <th>Color</th>
-                        <th>Código</th>
-                        <th>Uso</th>
-                    </tr>
-                    <tr>
-                        <td>Azul banner</td>
-                        <td><code>#1E72BC</code></td>
-                        <td>Banners, call-to-action secundarios</td>
-                    </tr>
-                    <tr>
-                        <td>Dorado financiero</td>
-                        <td><code>#D4A017</code></td>
-                        <td>Hover de botones, indicadores secundarios</td>
-                    </tr>
-                </table>
-            </div>
 
             <h2>Componentes clave</h2>
             <div class="table-wrapper">
@@ -742,28 +734,28 @@
                     </tr>
                     <tr>
                         <td>Header fondo</td>
-                        <td>Degradado #0D3B8E → #071F4A</td>
+                        <td>Degradado #0167A2 → #07304A</td>
                         <td>Transparente</td>
                     </tr>
                     <tr>
                         <td>Tarjetas fondo</td>
-                        <td>#fefefe</td>
-                        <td>Degradado #0D3B8E → #071F4A</td>
+                        <td>#FFFFFF</td>
+                        <td>Degradado #0167A2 → #07304A</td>
                     </tr>
                     <tr>
                         <td>Tarjetas título</td>
-                        <td>#0D3B8E</td>
+                        <td>#0167A2</td>
                         <td>#FFFFFF</td>
                     </tr>
                     <tr>
                         <td>Tarjetas texto</td>
-                        <td>#071F4A</td>
+                        <td>#07304A</td>
                         <td>#FFFFFF</td>
                     </tr>
                     <tr>
                         <td>Footer fondo</td>
-                        <td>Degradado #0D3B8E → #071F4A</td>
-                        <td>rgba(7,31,74,0.90)</td>
+                        <td>Degradado #0167A2 → #07304A</td>
+                        <td>#07304A</td>
                     </tr>
                 </table>
             </div>
@@ -798,7 +790,7 @@
                 </table>
             </div>
 
-            <h2 id="compatibilidad">3.13. Compatibilidad Tizen <span class="new-badge">Nuevo</span></h2>
+            <h2 id="compatibilidad">3.1 Compatibilidad Tizen <span class="new-badge">Nuevo</span></h2>
             <div class="card card--highlight">
                 <p><strong>Para pantallas Samsung Tizen (S2, S4, S5):</strong></p>
 
@@ -828,12 +820,12 @@
                 </p>
 
                 <p><strong>Degradados con prefijos:</strong></p>
-                <pre><code>background: -webkit-linear-gradient(135deg, #0D3B8E, #071F4A);
-background: linear-gradient(135deg, #0D3B8E, #071F4A);</code></pre>
+                <pre><code>background: -webkit-linear-gradient(135deg, #0167A2, #07304A);
+background: linear-gradient(135deg, #0167A2, #07304A);</code></pre>
 
                 <p><strong>Colores directos, sin variables:</strong></p>
                 <pre><code>/* ✅ Correcto */
-.card { background: linear-gradient(135deg, #0D3B8E, #071F4A); color: #FFFFFF; }
+.card { background: linear-gradient(135deg, #0167A2, #07304A); color: #FFFFFF; }
 
 /* ❌ Incorrecto */
 .card { background: var(--card-bg); color: var(--text); }</code></pre>
@@ -945,75 +937,20 @@ background: linear-gradient(135deg, #0D3B8E, #071F4A);</code></pre>
                     <button class="code-editor__copy" id="copyButton" onclick="copyCode()">📋 Copiar</button>
                 </div>
                 <div class="code-editor__body" id="codeContent">
-                    # REGLAS GSENVIOS PARA IA
+                    # INSTRUCCIONES DE IDENTIDAD Y TEMAS G&SENVIOS
 
-                    ## COMPORTAMIENTO OBLIGATORIO
-                    1. Antes de generar codigo, pregunta: "Tema: Oficial o Alternativo?"
-                    2. Segunda pregunta: "Modo: claro u oscuro?"
-                    3. No generes codigo sin respuesta a estas dos preguntas.
+                    ## FUENTES NORMATIVAS
+                    - Identidad de marca: https://github.com/bozus94/gsenvios-brand/blob/60b2fab9b453b00b05305be717fa7b807a9241ee/IDENTITY.md
+                    - Uso de temas: https://github.com/bozus94/gsenvios-brand/blob/60b2fab9b453b00b05305be717fa7b807a9241ee/THEMES.md
+                    - Criterios web: https://github.com/bozus94/gsenvios-brand/blob/60b2fab9b453b00b05305be717fa7b807a9241ee/WEB_GUIDELINES.md
+                    - Para trabajar en screen_rates, lee AGENTS.md y theme.md del proyecto.
 
-                    ## PALETA (USO EXCLUSIVO)
-                    Colores permitidos. Cualquier otro color esta PROHIBIDO.
-                    #0D3B8E #071F4A #F2B705 #FFFFFF #F2F2F2
-                    #1E72BC solo Oficial. #D4A017 solo Oficial.
-
-                    ## REGLAS DE COLOR ESTRICTAS
-                    - Fondo NUNCA #F2B705
-                    - Texto sobre blanco NUNCA #F2B705 → usar #0D3B8E o #071F4A
-                    - Texto sobre oscuro: #FFFFFF o #F2B705
-                    - Amarillo solo: valores, bordes acento, btn primario, indicadores
-
-                    ## TIPOGRAFIA
-                    Montserrat=titulos Poppins=texto Alternativo=solo Montserrat
-                    Google Fonts: Montserrat(400,500,600,700,800,900) Poppins(300,400,500,600,700)
-
-                    ## BEM OBLIGATORIO
-                    .gsenvios-bloque{} .gsenvios-bloque__elemento{} .gsenvios-bloque--modificador{}
-
-                    ## TEMA OFICIAL (web moderna)
-                    Claro: body=#fcfcfc cards=#fefefe header=degradado #0D3B8E→#071F4A
-                    Oscuro: body=#071F4A header=transparente cards=degradado
-                    Titulo=#0D3B8E(claro) #FFFFFF(oscuro) Texto=#071F4A(claro) #FFFFFF(oscuro)
-                    Valor destacado=#F2B705 Footer=#071F4A(claro) rgba(7,31,74,0.9)(oscuro)
-                    Btn1°: bg=#F2B705 text=#071F4A Btn2°: bg=#0D3B8E text=#FFFFFF
-                    Permitido: var() clamp() backdrop-filter flex-wrap grid animaciones
-
-                    ## TEMA ALTERNATIVO (pantallas Tizen, carteleria digital)
-                    Oscuro: body=radial(#0D3B8E→#071F4A 20%10%) header=transparente border-b 5px #F2B705
-                    Claro: body=#FFFFFF secciones=#F2F2F2 header=#FFFFFF border-b 3px #F2B705
-                    Cards oscuro: degradado 135deg #0D3B8E→#071F4A border rgba(255,255,255,.15)
-                    Cards claro: #FFFFFF border #F2F2F2
-                    Envios: border-l 8-10px #F2B705 Divisas: border-b 4-6px #F2B705
-                    Titulo oscuro=#FFFFFF claro=#0D3B8E Valor oscuro=#F2B705 claro=#0D3B8E|#071F4A
-                    Sombra: oscuro=0 6px 16px rgba(0,0,0,.25) claro=0 2px 8px rgba(0,0,0,.04)
-                    Footer=rgba(7,31,74,.9) Solo Montserrat
-
-                    ## RESTRICCIONES TECNICAS DEL TEMA ALTERNATIVO
-                    - PROHIBIDO: var() clamp() backdrop-filter flex-wrap table-cell vh/vw querySelectorAll let const =>
-                    - Promises fetch
-                    - USAR: rgba() float+clearfix linear-gradient+radial-gradient(-webkit-) inline-block vertical-align
-                    - XMLHttpRequest setTimeout var function
-                    - Degradados: -webkit-linear-gradient(135deg,#0D3B8E,#071F4A) +
-                    - linear-gradient(135deg,#0D3B8E,#071F4A)
-                    - Colores directos: #0D3B8E no var(--azul)
-
-                    ## PROHIBIDO EN TODOS LOS TEMAS
-                    - Colores fuera paleta rojo verde morado galaxia cosmos particulas brillo amarillo=fondo modificar
-                    logo
-
-                    ## REGLAS DE TRABAJO CON ARCHIVOS
-                    1. Raiz del proyecto: /ruta/a/tu/proyecto/
-                    2. Archivos de produccion en raiz. No crear subcarpetas sin preguntar.
-                    3. Estructura: / ├── index.html ├── export.html ├── css/ ├── js/ └── assets/{logo,flags,visuals}
-                    4. Antes de modificar, confirma el cambio. No alteres logica de negocio.
-                    5. Si un cambio rompe compatibilidad Tizen/Maple, advierte primero.
-                    6. Si un cambio en common.js/app.css afecta a otro archivo, indicalo.
-                    7. Entrega: ```nombre-del-archivo.ext (codigo completo)
-
-                    ## AL ENTREGAR CODIGO
-                    - Archivo completo solo si es nuevo. Si es refactorizacion, fragmentos.
-                    - HTML semantico BEM CSS -webkit- JS ES5(Alternativo) sin dependencias
-                    - No emojis en nombres de archivo
+                    ## REGLAS DE TRABAJO
+                    - No dupliques ni contradigas la paleta, tipografía o reglas centrales.
+                    - No inventes servicios, países, tarifas, promociones, requisitos ni condiciones.
+                    - Respeta las restricciones técnicas del proyecto objetivo.
+                    - No modifiques el logotipo oficial; las imágenes generadas deben dejarlo fuera.
+                    - Si la muestra visual local difiere de la biblioteca central, prevalece la biblioteca.
                 </div>
             </div>
         </section>

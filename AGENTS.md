@@ -1,0 +1,126 @@
+# AGENTS.md — Guía de trabajo para agentes
+
+Estas instrucciones se aplican a cualquier agente que trabaje en este repositorio. Antes de empezar,
+consulta la documentación indicada abajo. Si una instrucción de la conversación entra en conflicto
+con una restricción de este archivo, pide confirmación antes de apartarte de ella.
+
+## 1. Orientación antes de editar
+
+1. Lee `README.md` para conocer las páginas, su propósito y cómo servir el sitio.
+2. Lee `PROJECT_CONTEXT.md` según el alcance:
+   - §3 para `index.html` (pantalla de cartelería).
+   - §4 para `export.html`.
+   - §5-6 para `themes.html` y `rules.html`.
+   - §7 al trabajar con assets.
+   - §9 siempre, para conocer problemas existentes que no deben empeorarse ni corregirse de paso.
+3. Para cualquier cambio visual, consulta `RULES.md`, que fija la versión adoptada de la biblioteca
+   central de G&SENVIOS. `theme.md` registra qué tema usa este proyecto; la elección general de tema
+   está en la biblioteca central. Las restricciones técnicas locales siguen en este archivo.
+   `rules.html` y `themes.html` son referencias visuales, no fuentes normativas.
+
+El proyecto no tiene build, tests ni servidor de desarrollo propio. Para servirlo localmente usa
+Live Server en el puerto `5504`. No instales herramientas o dependencias para trabajar en él.
+
+## 2. Mapa de cambios
+
+| Necesidad | Ubicación o acción |
+| --- | --- |
+| Cambiar una tasa o activar/desactivar un país | Hoja de cálculo de origen; no es un cambio de código. |
+| Añadir o cambiar una agencia | `agencyList` en `index.html` (clave, nombre y URL `/exec`). |
+| Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
+| Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
+| Cambiar el formato de tasas | Revisar conjuntamente `formatShipmentValue`/`formatCurrencyValue` en `index.html` y `formatRateValue` en `export.html`; sus reglas deben quedar alineadas. |
+| Probar sin red | `USE_MOCK = true` en `index.html`; los datos de prueba están en `MOCK_DATA`. |
+| Ocultar la barra de depuración | `PRODUCTION = true` en `index.html`. Esto no oculta el overlay de `window.onerror`. |
+| Cambiar colores, tipografía o logotipo | Consultar la versión central enlazada en `RULES.md` y aplicar la identidad en las páginas afectadas. |
+| Elegir un tema | Consultar la guía central enlazada en `RULES.md`; la decisión de este proyecto está en `theme.md`. Las restricciones de implementación están en §4. |
+
+Las ubicaciones se describen por nombre de función, objeto o asset para que sigan siendo útiles si
+cambian los números de línea. Para tasas y formato numérico, modifica ambas páginas de datos cuando
+corresponda.
+
+## 3. Restricciones del repositorio
+
+- **Mantén la estructura existente.** No crees carpetas `css/`, `js/` o `src/`, ni renombres archivos.
+  Las cuatro páginas son autocontenidas; solo cambia esa organización si se solicita expresamente.
+- **No añadas dependencias.** No incorpores npm, frameworks, bundlers ni librerías. La única
+  dependencia externa admitida es `html2canvas` por CDN en `export.html`, que ya existe.
+- **No elimines ni vacíes archivos o assets** por parecer no utilizados. Algunos se referencian de
+  forma dinámica; consulta `PROJECT_CONTEXT.md` §7.
+- **No cambies el contrato del CSV ni endpoints de Apps Script** sin autorización explícita. Incluye
+  columnas y valores de `tipo`/`activo`; estos cambios afectan datos fuera del repositorio.
+- **No añadas funcionalidades o mejoras no solicitadas.** Si detectas un problema fuera del alcance,
+  repórtalo y déjalo intacto.
+- **Limita el diff.** Edita solo lo necesario; no reformatees archivos completos, especialmente las
+  páginas largas.
+
+## 4. Compatibilidad por página
+
+### `index.html` — Samsung Tizen S2, S4 y S5
+
+- JavaScript ES5 solamente: usa `var`, funciones, `document.getElementById`,
+  `getElementsByClassName`, `classList` y `XMLHttpRequest`. No uses `let`, `const`, arrow functions,
+  clases, `Promise`, `fetch`, `querySelectorAll`, template strings ni métodos modernos de arrays.
+- CSS sin `var()`, `clamp()`, `backdrop-filter`, `flex-wrap`, `display: table-cell` ni unidades `vh`
+  o `vw`. Los degradados deben incluir el par `-webkit-linear-gradient` y `linear-gradient`.
+- No introduzcas `display: flex`; el footer conserva su implementación existente con prefijos
+  `-webkit-box`.
+- Conserva el transporte XHR y la rama JSONP de `s4-tizen24`.
+
+### `export.html`, `themes.html` y `rules.html`
+
+Estas páginas de escritorio admiten ES6+ y CSS moderno. No traslades esas características a
+`index.html` ni apliques las restricciones de Tizen a estas páginas sin motivo.
+
+## 5. Convenciones de código y contenido
+
+- Usa español en textos de interfaz y comentarios. Los banners siguen el formato
+  `/* ========== SECCIÓN ========== */`.
+- Mantén las clases BEM existentes (`bloque__elemento`, `bloque--modificador`). Antes de renombrar
+  una clase, busca sus usos en JavaScript (`getElementsByClassName`, `classList`) y CSS.
+- Usa IDs en kebab-case y respeta los prefijos existentes (`db-`, `no-data-`, `flag-`, `fb-`, `card-`).
+- Mantén números en formato es-ES (`.` para miles y `,` para decimales) y fechas en mayúsculas.
+- Los datos del CSV no se escapan actualmente (P15). Si editas esa ruta, no añadas nuevos datos sin
+  escape a `innerHTML`.
+
+## 6. Verificación manual
+
+No hay tests automatizados. Cuando el cambio lo requiera, sirve el sitio por HTTP con Live Server en
+el puerto `5504`; no abras las páginas con `file://`.
+
+- **`index.html`:** comprueba que desaparece el loader, aparecen tarjetas, el carrusel rota cada
+  10 s, el indicador muestra `Actualizado HH:MM` y la consola queda limpia.
+- **Agencia:** abre `index.html?agency=badalona` y comprueba el nombre de agencia en la cabecera.
+- **Error de red:** sin conexión o con endpoint inválido, comprueba `Sin conexión` o `Sin Datos` y el
+  reintento a los 60 s.
+- **`export.html`:** cambia de país, recarga con `?pais=<clave>` y comprueba que se genera el PNG.
+- **`themes.html`:** revisa las 2 × 3 combinaciones de tema y modo.
+- **`rules.html`:** revisa navegación lateral y copia del bloque de reglas.
+- **Tizen:** busca sintaxis ES6 y propiedades CSS prohibidas en `index.html`.
+
+Realiza solo las comprobaciones pertinentes al cambio; no instales herramientas para ejecutar tests.
+
+## 7. Problemas conocidos que requieren cautela
+
+No corrijas estos problemas como parte de otra tarea. Tenlos en cuenta para evitar regresiones y
+repórtalos si son relevantes para el trabajo solicitado.
+
+- **P8 — Refresco silencioso:** solo reescribe los valores de envíos; si cambia su orden, los datos
+  pueden quedar asociados a otras tarjetas. Revisa esa función antes de cambiar el orden.
+- **P6 — Fallback de `export.html`:** apunta a imágenes inexistentes.
+- **P11 — `themes.html`:** el fondo del tema Alternativo oscuro no se aplica por CSS inalcanzable.
+- **P14 — `index.html`:** el `meta refresh` equivale a unos 41 días.
+- **P9 — `?agency=` vacío:** borra el título de la cabecera.
+
+Para el contexto y la lista completa de problemas P1-P21, consulta `PROJECT_CONTEXT.md` §9.
+
+## 8. Informe de entrega
+
+Al terminar, informa de:
+
+- Archivos modificados y líneas o secciones afectadas.
+- Comportamiento observable antes y después.
+- Riesgos de compatibilidad Tizen.
+- Si el cambio afecta a más de una página, en particular por contrato CSV, paleta o formato
+  numérico.
+- Cualquier aspecto solicitado que haya quedado fuera de alcance, en lugar de improvisar una solución.

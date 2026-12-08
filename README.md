@@ -1,0 +1,95 @@
+# G&S Envíos — Pantallas de tasas de cambio
+
+Sitio estático para las pantallas de cartelería digital de G&S Envíos. Muestra tasas de envío de
+dinero por país y tipos de cambio de divisas, permite exportar una tarjeta de tasa como imagen e
+incluye dos páginas internas para consultar el sistema de diseño.
+
+Cada página es autocontenida y se sirve directamente. El proyecto no tiene proceso de compilación,
+gestor de paquetes, tests ni pipeline.
+
+## Páginas
+
+| Archivo | Qué contiene | Uso previsto |
+| --- | --- | --- |
+| `index.html` | Cabecera con agencia y fecha, tarjetas de envíos, carrusel de divisas y estado de actualización. | Producción en televisores Samsung Tizen S2, S4 y S5. |
+| `export.html` | Selector de país, tarjeta de tasa y descarga de la tarjeta como PNG. | Herramienta de escritorio. |
+| `themes.html` | Muestras del tema Oficial y Alternativo en modo claro y oscuro. | Herramienta interna de escritorio. |
+| `rules.html` | Visor visual interno con un bloque `.cursorrules` copiable. No es fuente normativa. | Documentación interna. |
+
+Las páginas no están enlazadas entre sí; se accede a cada una por su URL.
+
+## Datos y funcionamiento
+
+`index.html` y `export.html` consultan CSV publicados por Web Apps de Google Apps Script, conectados
+a hojas de cálculo. La pantalla principal recibe envíos y divisas y actualiza los datos cada 30 s; su
+carrusel cambia cada 10 s. La exportación consume las filas de envíos y genera una imagen mediante
+`html2canvas`.
+
+La pantalla Tizen usa JavaScript ES5, XMLHttpRequest y JSONP para el modelo `s4-tizen24`. Las otras
+páginas pueden usar JavaScript y CSS modernos. La estructura del CSV y los detalles de actualización
+están en [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md).
+
+## Requisitos y ejecución local
+
+Sirve la carpeta por HTTP: abrirla con `file://` puede bloquear las peticiones de datos externos.
+No hace falta instalar dependencias ni compilar.
+
+1. **VS Code Live Server (recomendado):** iniciar Live Server en la carpeta. El puerto está
+   configurado como `5504`; normalmente queda disponible en `http://127.0.0.1:5504/`.
+2. **Laragon / Apache:** abrir la carpeta mediante el host virtual o la ruta local servida por Apache.
+
+`wrangler.jsonc` contiene configuración de publicación estática en Cloudflare, pero no se incluyen
+comandos ni scripts de despliegue.
+
+## URLs y parámetros
+
+| URL | Resultado |
+| --- | --- |
+| `/index.html` | Pantalla de la agencia predeterminada. Actualmente el nombre configurado para `default` está vacío. |
+| `/index.html?agency=badalona` | Pantalla usando la agencia indicada; las claves están en `agencyList` dentro de `index.html`. |
+| `/export.html` | Tarjeta del primer país devuelto por el CSV. |
+| `/export.html?pais=<clave>` | Preselecciona el país indicado por su clave. |
+
+## Estructura del proyecto
+
+```text
+screen_rates/
+├── index.html              Pantalla de cartelería (CSS y JavaScript en línea)
+├── export.html             Generador de tarjeta PNG
+├── themes.html             Visor de temas
+├── rules.html              Visor visual y bloque .cursorrules copiable
+├── RULES.md                Referencia a la versión adoptada de la biblioteca central
+├── theme.md                Tema elegido para esta pantalla
+├── PROJECT_CONTEXT.md      Funcionamiento, datos, assets y problemas conocidos
+├── AGENTS.md               Instrucciones de trabajo para agentes
+├── wrangler.jsonc          Configuración de assets para Cloudflare
+├── .gitignore
+├── .vscode/
+│   └── settings.json       Puerto de Live Server: 5504
+└── assets/
+    ├── logo/               Logotipos SVG
+    ├── flags/              Banderas SVG usadas por index.html
+    └── visuals/            Imágenes PNG usadas por export.html
+```
+
+## Tecnologías
+
+- HTML5, CSS3 y JavaScript sin frameworks.
+- JavaScript ES5 en `index.html` para compatibilidad con Tizen; ES6+ en las herramientas internas y
+  el exportador.
+- Google Apps Script como origen de los CSV.
+- Google Fonts (Montserrat y Poppins) y `html2canvas` 1.4.1 cargados desde CDN.
+- Cloudflare Workers con assets estáticos, descrito en `wrangler.jsonc`.
+
+No hay `package.json`, gestor de paquetes, dependencias locales ni pipeline.
+
+## Documentación
+
+- [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md): flujo de datos, contrato CSV, comportamiento de cada
+  página, assets y problemas conocidos.
+- [`AGENTS.md`](AGENTS.md): restricciones y pautas para modificar el repositorio.
+- [`RULES.md`](RULES.md): versión de identidad central adoptada por este proyecto.
+- [`theme.md`](theme.md): decisión de tema local para `index.html`.
+- [`rules.html`](rules.html) y [`themes.html`](themes.html): visores de apoyo; consulta la biblioteca
+  central para las reglas normativas de marca y temas.
+- [Biblioteca central G&SENVIOS](https://github.com/bozus94/gsenvios-brand/tree/60b2fab9b453b00b05305be717fa7b807a9241ee): identidad, temas y criterios web compartidos.

@@ -1,0 +1,301 @@
+# PROJECT_CONTEXT — Funcionamiento y mantenimiento
+
+Documento de referencia para entender el proyecto antes de modificarlo. `README.md` resume el
+propósito y la ejecución; `AGENTS.md` define las restricciones de trabajo; la identidad y los temas
+de marca se rigen por la biblioteca central enlazada en `RULES.md`. Este documento describe el flujo
+de datos, el comportamiento de cada página, los assets y los problemas conocidos. Los identificadores
+P1-P21 permiten referirse a esos problemas sin depender de números de línea, que pueden cambiar.
+
+## 1. Resumen del sistema
+
+El proyecto contiene cuatro páginas estáticas e independientes, sin módulos compartidos ni estado
+persistente:
+
+| Página | Función | Datos |
+| --- | --- | --- |
+| `index.html` | Cartelería de tasas de envío y divisas para televisores Samsung Tizen. | CSV: envíos y divisas. |
+| `export.html` | Selección de país y descarga de una tarjeta de tasa como PNG. | CSV: solo envíos. |
+| `themes.html` | Catálogo visual de los temas Oficial y Alternativo, en claro y oscuro. | Contenido de ejemplo. |
+| `rules.html` | Documentación de reglas de diseño y compatibilidad. | Contenido estático. |
+
+Las dos páginas de datos consultan una hoja de cálculo publicada mediante Google Apps Script. Cada
+carga guarda los datos solo en memoria y actualiza la interfaz; no hay una capa de estado compartida.
+
+```text
+Google Sheet → Apps Script /exec (por agencia) → CSV
+                                                  ├─ index.html: XHR o JSONP → parseo → envíos y divisas
+                                                  │  → rejilla + carrusel (10 s), refresco (30 s)
+                                                  │  → reintento tras error (60 s)
+                                                  └─ export.html: XHR → parseo de envíos
+                                                     → tarjeta → html2canvas → PNG
+```
+
+## 2. Fuente y contrato de datos
+
+### Origen y transporte
+
+- Cada agencia tiene un Web App de Google Apps Script que responde texto CSV. Los endpoints de
+  agencias están en `agencyList` dentro de `index.html`; `export.html` utiliza el endpoint por
+  defecto.
+- Las peticiones añaden `?nocache=<timestamp>`.
+- `index.html` usa XMLHttpRequest salvo en el modelo `s4-tizen24`, que usa JSONP. `export.html` usa
+  XMLHttpRequest.
+
+### Estructura CSV
+
+La primera fila contiene cabeceras; el separador es `,` y las comillas dobles son opcionales. El
+parser no admite saltos de línea dentro de un campo y descarta los caracteres `"`.
+
+| Columna | Alias aceptado | Contenido |
+| --- | --- | --- |
+| `tipo` | `type` | `envio`, `envios`, `shipment`, `divisa`, `divisas` o `currency`. |
+| `codigo` | `code` | Código ISO o identificador de país/divisa. |
+| `nombre` | `name` | Texto visible. |
+| `valor` | `value` | Tasa en bruto; admite coma decimal. |
+| `activo` | `active` | Verdadero para `si`, `sí`, `true` o `1`. |
+| `orden` | `order` | Entero de ordenación; un valor inválido se convierte en `999`. |
+
+La lectura de cabeceras no distingue mayúsculas ni acentos. Se descartan las filas sin `activo`
+verdadero o cuyo `tipo` no se reconozca. Si falta la columna `activo`, no se muestra ninguna fila
+(P10). `index.html` admite envíos y divisas; `export.html`, únicamente envíos.
+
+**El contrato CSV y los endpoints tienen consumidores fuera del repositorio.** No los cambies sin
+autorización explícita; las restricciones de trabajo están en `AGENTS.md`.
+
+## 3. `index.html` — pantalla de cartelería
+
+### 3.1 Presentación
+
+La pantalla tiene diseño fijo, calculado para 1920 × 1080; no es responsive. Usa alturas porcentuales,
+`overflow: hidden`, `zoom: 1` y clearfix por compatibilidad con WebKit antiguo.
+
+| Región | Elementos y comportamiento |
+| --- | --- |
+| Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde amarillo. |
+| Envíos | `#rates-grid`, tarjetas `.country-card`, tres columnas fijas; cada tarjeta muestra bandera circular, nombre y valor. |
+| Divisor | Texto `DIVISAS \| EXCHANGE` con separadores amarillos. |
+| Divisas | `#currencies-slide`, cuatro elementos por página de carrusel. |
+| Estados vacíos | `#no-data-shipments` y `#no-data-currencies` muestran «Sin Datos». |
+| Carga | `#loader-overlay` cubre la pantalla hasta que se oculta con la clase `hidden`. |
+| Pie | `#debug-info` muestra diagnóstico y `#update-indicator` el estado/hora de actualización. |
+
+### 3.2 Organización del JavaScript
+
+Todo el código está dentro de un único IIFE y se agrupa en bloques funcionales:
+
+| Área | Funciones o responsabilidades |
+| --- | --- |
+| Arranque y dispositivo | Detección del modelo, `window.onerror`, `init` y `DOMContentLoaded`; inicia reloj, agencia y carga. |
+| Utilidades y formato | `$id`, `trim`, `cleanValue`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
+| Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
+| Renderizado | Banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
+| Datos | `parseCSV`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
+| Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
+| Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
+
+### 3.3 Temporizadores y refresco
+
+El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSlide`, `slideTimer`,
+`shipmentsData`, `currenciesData`, `currenciesCarousel` y `firstLoad`.
+
+| Ciclo | Intervalo | Efecto |
+| --- | --- | --- |
+| Actualización de datos | 30 s (`DATA_REFRESH_INTERVAL`) | Ejecuta `refreshData(true)` en silencio. Hay un valor de 10 min comentado. |
+| Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; vuelve a mostrar el loader. |
+| Carrusel | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
+| Reloj | 60 s | Actualiza fecha y hora de la cabecera. |
+| Recarga completa | `meta refresh` configurado en `3600000` | El valor se interpreta en segundos: unos 41,7 días (P14). |
+
+`refreshData(silent)` es la entrada única y evita cargas simultáneas mediante `isLoading`:
+
+1. En la primera carga muestra el loader, descarga y analiza el CSV.
+2. En la primera carga exitosa o al recuperarse sin datos previos, oculta los estados vacíos, vuelve
+   a pintar envíos y reinicia el carrusel.
+3. En una actualización silenciosa, actualiza valores sobre tarjetas existentes, reconstruye las
+   páginas del carrusel, vuelve a la página 0, parpadea los valores y actualiza el indicador.
+4. Si falla con datos previos, conserva lo mostrado, indica `Sin conexión` y programa un reintento.
+5. Si falla sin datos previos, muestra «Sin Datos» en ambas secciones y programa el reintento.
+
+Después de un éxito, limpia el reintento pendiente y programa la siguiente actualización con
+`setTimeout` recursivo, no con `setInterval`. La actualización silenciosa de envíos modifica valores
+por índice sin volver a asociar nombres y banderas; si cambia la composición u orden del CSV, puede
+desalinear las tarjetas (P8).
+
+### 3.4 Dispositivo y transporte
+
+La detección usa `navigator.userAgent`: `Maple2012` → `s2-maple`; `Tizen 2.4` o
+`SamsungBrowser/1.1` → `s4-tizen24`; `Tizen 3` o `Chrome/47` → `s5-tizen30`. El modelo se asigna a
+`window.MODELO_TIZEN`, se muestra en el pie y se escribe como clase del `body` reemplazando su
+`className`.
+
+- **XHR:** timeout de 15 s; `status 0` se informa como `CORS bloqueado`.
+- **JSONP:** solo en `s4-tizen24`; añade un `<script>` con `callback=`, timeout de 30 s y acepta una
+  respuesta de texto o un objeto con `data`/`contents`.
+- Los errores terminan en el pie con el mensaje `FALLÓ: …`.
+
+### 3.5 Formato y agencia
+
+`formatNumber` redondea y usa separadores es-ES (`.` miles, `,` decimales).
+
+- `formatShipmentValue`: vacío o `0` → `No disponible`; `NI` y `EC` → cuatro decimales; valores
+  `≥ 1000` → cero decimales; resto → dos decimales.
+- `formatCurrencyValue`: vacío o `0` → `No disponible`; si el valor ya contiene el código, lo deja
+  tal cual; si no, aplica cuatro decimales y añade el código.
+- Una tarjeta con `No disponible` recibe la clase `disabled`, que reduce tamaño de tipografía y color.
+- `export.html` utiliza una regla de formato distinta para las tasas (P7); al cambiar reglas,
+  revisar ambas páginas.
+
+`getAgencyFromURL` procesa manualmente `?agency=` y devuelve `default` si la clave no existe en
+`agencyList`. `setAgencyName` escribe el nombre y `getCsvUrl` obtiene el endpoint. La agencia
+`default` tiene nombre vacío, por lo que la cabecera queda vacía sin parámetro (P9).
+
+## 4. `export.html` — tarjeta de tasa PNG
+
+El flujo es: solicitud XHR al endpoint por defecto → `parseCSV` (solo envíos) → índice por
+`codigo.toLowerCase()` → opciones del selector → tarjeta → `html2canvas` a escala 2.5 → descarga con
+nombre `G&SENVIOS_<clave>_<fecha>.png`.
+
+- Cada registro se representa como `{ country, code, rate, rateFormatted, visual, enabled, order }`.
+- `formatRateValue` determina decimales usando una lista de códigos (`COP`, `PYG`, `KRW`, `JPY`,
+  `HUF`, `VND`, `CLP`, `IQD`), la magnitud (`≥ 1000` → cero decimales) y el valor pequeño (`< 10` →
+  tres decimales). `rate = 0` se muestra como `SERVICIO NO DISPONIBLE`.
+- La imagen se busca en `assets/visuals/<codigo>.png`; si falta, aparece el `alt`.
+- `?pais=<clave>` preselecciona el país; cambiar el selector actualiza la URL con `history.pushState`.
+- Si la descarga falla se usa `getFallbackData()` con cinco países y tasas fijas. Sus claves y rutas
+  de imagen no coinciden con el esquema real ni con los archivos disponibles (P6).
+- La fecha y hora se actualizan cada 60 s. La exportación depende de `html2canvas` desde CDN (P13).
+
+## 5. `themes.html` — visor del sistema de diseño
+
+No consulta datos reales. Dos clases en el `<body>` seleccionan el tema (`theme-oficial` o
+`theme-alternativo`) y el modo (`theme-light` o `theme-dark`). Cada combinación define variables CSS
+(`--bg`, `--surface`, `--text`, `--card-*`, `--btn-*`, `--skeleton-*`, entre otras) que consumen
+componentes como `.header`, `.hero`, `.kpi-card`, `.table-wrapper`, `.badge`, `.btn`, `.divider` y
+`.footer`.
+
+La barra fija `.control-bar` permite cambiar tema y modo. `auto` sigue `prefers-color-scheme` y
+reacciona a cambios en la preferencia del sistema. El contenido (KPIs, tablas, botones) es estático;
+una tarjeta esqueleto se reemplaza a los tres segundos por «Última actualización».
+
+Es una herramienta de escritorio, no el CSS de producción: utiliza variables CSS,
+`backdrop-filter`, `gap`, `100vh` y `flex-wrap`. Estas características no deben trasladarse a la
+pantalla Tizen. El fondo radial de Alternativo oscuro no se aplica por un selector inalcanzable
+(P11); las restricciones técnicas de `AGENTS.md` tampoco convierten esta página en una
+implementación Tizen (P12).
+
+## 6. `rules.html` — documentación visual
+
+Visor estático con navegación lateral y bloque `.cursorrules` copiable. Conserva ejemplos visuales y
+documentación heredada de temas y técnicas; no es una fuente normativa. La identidad vigente está en
+la biblioteca central enlazada en `RULES.md`, y las restricciones técnicas de este proyecto están en
+`AGENTS.md`. Parte del contenido visual todavía puede diferir de esas referencias.
+
+La implementación actual de clases usa BEM sin el prefijo `gsenvios-` que aparece en los ejemplos
+heredados de `rules.html` (P3).
+
+## 7. Assets y relaciones entre páginas
+
+| Asset | Uso |
+| --- | --- |
+| `assets/logo/logo_claro.svg` | `index.html`, elemento `<img>` con fallback de texto. |
+| `assets/logo/logo_oscuro.svg` | No tiene referencias conocidas. No eliminarlo por esa razón. |
+| `assets/flags/*.svg` | `index.html`; se referencian dinámicamente desde `flagMap`, se sondean con `Image()` y se aplican como `background-image`. Hay 22 banderas. |
+| `assets/visuals/*.png` | `export.html`; construye la ruta desde el código del país. Hay siete imágenes. |
+
+`export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
+usan emojis de bandera escritos en el HTML.
+
+Las dos páginas de datos duplican endpoint, parser y formateo; no importan código una de otra (P2).
+Las once URLs de Apps Script están embebidas en `index.html` (P19). `wrangler.jsonc` publica la
+carpeta completa, incluidas las páginas internas.
+
+## 8. Convenciones observadas en el código
+
+- Interfaz y comentarios en español; banners con `/* ========== SECCIÓN ========== */`.
+- `index.html` usa deliberadamente ES5, XHR, prefijos `-webkit-` y `zoom: 1`.
+- `export.html`, `themes.html` y `rules.html` usan ES6+; `export.html` también usa `async/await` y
+  `URLSearchParams`.
+- Las clases usan estilo BEM sin prefijo (`block__element`, `block--modifier`) y utilidades como
+  `.cf`, `.last-in-row`, `.disabled` y `.muted`.
+- IDs en kebab-case con prefijos funcionales como `db-`, `no-data-`, `flag-`, `fb-` y `card-`.
+- Números en formato es-ES; fechas en mayúsculas (por ejemplo,
+  `MIÉRCOLES 7 DICIEMBRE 2026 · 16:18`).
+- Estilos de un solo uso pueden estar en línea, por ejemplo `style="display:none"`.
+
+Las restricciones obligatorias de edición están en `AGENTS.md`; esta sección registra lo observado
+en el código y no sustituye esas instrucciones.
+
+## 9. Problemas conocidos
+
+Los siguientes puntos describen el estado detectado, no una lista de tareas automáticas. No los
+corrijas al margen de una petición que los incluya. Los números P son identificadores de referencia.
+
+### Arquitectura y mantenimiento
+
+- **P1 — HTML monolítico:** CSS y JavaScript están en línea en `index.html` (aprox. 600 líneas CSS y
+  675 líneas JS). No hay `common.css` ni `common.js`, aunque `rules.html` los menciona como estructura
+  de referencia. Los cambios de paleta se replican en varias páginas.
+- **P2 — Lógica de datos duplicada:** endpoints, `parseCSV` y formateadores se repiten en
+  `index.html` y `export.html`, con diferencias de comportamiento.
+- **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
+  prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
+  de marca vigente.
+- **P4 — Assets incompletos o sin referencia:** `logo_oscuro.svg` no se usa; hay 22 banderas SVG y
+  siete imágenes PNG exportables.
+- **P5 — Sin controles de operación:** no hay `package.json`, tests ni CI. El proyecto sí tiene
+  repositorio Git y remoto `origin` en GitHub. `wrangler.jsonc` publica `.` completo, incluidas las
+  páginas internas.
+
+### Datos y comportamiento
+
+- **P6 — Fallback de `export.html` inconsistente:** usa claves por nombre (`honduras`,
+  `republicaDominicana`) y rutas como `assets/visuals/honduras.png`, aunque los datos reales usan
+  claves por código (`hn`, `co`, …) y las imágenes siguen el mismo código (`hn.png`). Además,
+  `?pais=honduras` deja de funcionar al cargar datos reales.
+- **P7 — Formato de tasa distinto entre páginas:** `index.html` aplica cuatro decimales a `NI`/`EC`
+  y otros umbrales; `export.html` usa otra lista de códigos y otros umbrales. Una tasa puede verse
+  distinta según la página.
+- **P8 — Refresco silencioso puede desalinear tarjetas:** actualiza valores por índice sin repintar
+  nombres y banderas. Si se añaden, quitan o reordenan países, puede asociar el valor al país
+  incorrecto. En divisas solo se repinta la página actual (página 0 al reiniciar).
+- **P9 — Cabecera vacía sin agencia:** `agencyList.default.name` es cadena vacía y `setAgencyName`
+  reemplaza `OFICINA PRINCIPAL`; sin `?agency=`, el título queda vacío.
+- **P10 — Dependencia silenciosa de `activo`:** si falta esa columna, `parseCSV` descarta todas las
+  filas y la pantalla queda en «Sin Datos» sin explicar la causa.
+- **P14 — `meta refresh` mal escalado:** `content="3600000"` se interpreta en segundos, unos 41,7
+  días, no una hora. El refresco de datos ocurre cada 30 s.
+- **P19 — Endpoints de agencias embebidos:** once URLs de despliegue Apps Script están en
+  `index.html`; modificar agencias requiere editar y volver a publicar la pantalla y expone esas
+  URLs en el HTML servido.
+- **P20 — Selector de exportación no muestra banderas:** `data.code.substring(0,2)` produce texto
+  como `HN` o `CO`, no un emoji ni una imagen de bandera.
+- **P21 — Reintento vuelve a mostrar loader:** tras un error posterior a la carga inicial,
+  `refreshData(false)` tapa brevemente los datos anteriores que aún eran válidos.
+
+### Presentación, compatibilidad y robustez
+
+- **P11 — CSS inalcanzable en `themes.html`:** `.theme-alternativo.theme-dark body` no coincide
+  porque las clases están en el propio `body`. El bloque `@media (prefers-color-scheme: dark)`
+  tampoco se alcanza porque `updateTheme` siempre aplica `theme-light` o `theme-dark`.
+- **P12 — El visor usa CSS incompatible con Tizen:** `themes.html` utiliza variables CSS,
+  `backdrop-filter`, `gap` y `100vh`, prohibidos para la pantalla de producción. Es una herramienta
+  de escritorio y su CSS no debe copiarse a `index.html`.
+- **P13 — Dependencia de CDN:** si no carga `html2canvas`, falla el botón de exportación. Google
+  Fonts también depende de la red; las páginas degradan a tipografías de sistema.
+- **P15 — Datos CSV interpolados sin escape:** nombres y valores se insertan en `innerHTML` en ambas
+  páginas de datos. El origen es una hoja interna, pero el contenido no se valida.
+- **P16 — Depuración visible:** `PRODUCTION = false` mantiene el pie de diagnóstico visible.
+  Además, `window.onerror` dibuja un panel rojo sobre la cartelería independiente de `PRODUCTION` y
+  no deduplica errores repetidos.
+- **P17 — Diseño fijo sin adaptación:** `index.html` y `export.html` carecen de `@media`; usan
+  `user-scalable=no`, alturas fijas/porcentuales y `overflow: hidden`. Resolución, cantidad de
+  tarjetas o textos distintos pueden recortar contenido. Las columnas están fijadas a tres para
+  envíos y cuatro para divisas, tanto en CSS como en JavaScript.
+- **P18 — Trabajo de imagen en cada render:** se crea un `Image()` por bandera para comprobar el
+  archivo y después se reescribe el `innerHTML`; no hay caché ni reutilización de nodos.
+
+### Relaciones entre problemas
+
+P2 contribuye a P6 y P7 por duplicación de reglas. P3 y P4 muestran diferencias entre el sistema de
+diseño documentado y los recursos/código existentes. P16 y P17 dificultan la reutilización de la
+pantalla en otros formatos.
