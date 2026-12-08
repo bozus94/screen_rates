@@ -25,7 +25,7 @@ compartida.
 ```text
 Google Sheet → Apps Script /exec (por agencia) → CSV
                                                   ├─ index.html: XHR o JSONP → shared-data.js → envíos y divisas
-                                                  │  → rejilla + carrusel (10 s), refresco (30 s)
+                                                  │  → rejilla + carrusel (10 s), refresco (15 min)
                                                   │  → reintento tras error (60 s)
                                                   └─ export.html: XHR → shared-data.js → parseo de envíos
                                                      → tarjeta → html2canvas → PNG
@@ -105,11 +105,11 @@ El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSli
 
 | Ciclo | Intervalo | Efecto |
 | --- | --- | --- |
-| Actualización de datos | 30 s (`DATA_REFRESH_INTERVAL`) | Ejecuta `refreshData(true)` en silencio. Hay un valor de 10 min comentado. |
+| Actualización de datos | 15 min (`DATA_REFRESH_INTERVAL = 900000`) | Ejecuta `refreshData(true)` en silencio. |
 | Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; vuelve a mostrar el loader. |
 | Carrusel | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
 | Reloj | 60 s | Actualiza fecha y hora de la cabecera. |
-| Recarga completa | `meta refresh` configurado en `3600000` | El valor se interpreta en segundos: unos 41,7 días (P14). |
+| Recarga completa | `meta refresh` configurado en `3600` | Recarga la página cada hora (P14 resuelto). |
 
 `refreshData(silent)` es la entrada única y evita cargas simultáneas mediante `isLoading`:
 
@@ -271,8 +271,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   prueba no muestre una agencia. Las pantallas Tizen de producción incluyen `?agency=<clave>`.
 - **P10 — Resuelto:** `shared-data.js` detecta si existe `activo`/`active`; `index.html` muestra un
   diagnóstico específico en las dos secciones vacías si no está presente. No cambia el contrato CSV.
-- **P14 — `meta refresh` mal escalado:** `content="3600000"` se interpreta en segundos, unos 41,7
-  días, no una hora. El refresco de datos ocurre cada 30 s.
+- **P14 — Resuelto:** `meta refresh` usa `content="3600"` para recargar la página cada hora. La
+  actualización independiente de datos se programa cada 15 min (`900000` ms).
 - **P19 — Endpoints de agencias embebidos:** once URLs de despliegue Apps Script están en
   `index.html`; modificar agencias requiere editar y volver a publicar la pantalla y expone esas
   URLs en el HTML servido.

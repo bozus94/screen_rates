@@ -23,7 +23,7 @@ Las páginas no están enlazadas entre sí; se accede a cada una por su URL.
 
 `index.html` y `export.html` consultan CSV publicados por Web Apps de Google Apps Script, conectados
 a hojas de cálculo. Ambas usan `shared-data.js` para tokenizar CSV y formatear tasas de envío. La
-pantalla principal recibe envíos y divisas y actualiza los datos cada 30 s; su carrusel cambia cada
+pantalla principal recibe envíos y divisas y actualiza los datos cada 15 min; su carrusel cambia cada
 10 s. La exportación consume las filas de envíos y genera una imagen mediante `html2canvas`.
 
 La pantalla Tizen usa JavaScript ES5, XMLHttpRequest y JSONP para el modelo `s4-tizen24`. Las otras

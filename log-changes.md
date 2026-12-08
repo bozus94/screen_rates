@@ -361,3 +361,23 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo afecta a `themes.html`, herramienta de escritorio; no cambia `index.html` ni el CSS Tizen.
 - **Verificación realizada:** revisión estática del selector, de las clases que asigna `updateTheme` y de referencias restantes a P11; no se hizo comprobación visual en navegador.
 - **Reversión:** usar `CHG-20261208-P11-001`; en `themes.html`, restaurar `.theme-alternativo.theme-dark body` y reinsertar el bloque `@media (prefers-color-scheme: dark)` anterior a `/* BASE */`. En `AGENTS.md`, volver a añadir el aviso P11 en §7. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de §5 y el texto de P11 en §9. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P14-001 — Corregir la recarga completa de la pantalla
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** `meta refresh` interpreta su valor en segundos; `3600000` provocaba una recarga cada 41,7 días aproximadamente.
+- **Cambio:** el valor pasa a `3600`, que recarga la página cada hora. La actualización de datos y los reintentos se gestionan por separado.
+- **Compatibilidad:** solo cambia el intervalo de recarga completa en `index.html`; no modifica JavaScript, XHR, JSONP ni el contrato CSV.
+- **Verificación realizada:** revisión estática del valor y de las referencias P14 en la documentación; no se esperó una hora para verificar la recarga en navegador ni se probó en Tizen.
+- **Reversión:** usar `CHG-20261208-P14-001`; restaurar `content="3600000"` en `index.html`, el texto previo de P14 en `AGENTS.md` y las descripciones anteriores del temporizador y problema P14 en `PROJECT_CONTEXT.md`. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-DATA-REFRESH-001 — Actualizar datos cada 15 minutos
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `README.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** ajustar la frecuencia solicitada para consultar datos nuevos.
+- **Cambio:** `DATA_REFRESH_INTERVAL` pasa de `600000` ms (10 min) a `900000` ms (15 min). La recarga completa de la página sigue cada hora; los reintentos siguen cada 60 s y el carrusel cada 10 s. Se corrigieron las referencias documentales que indicaban 30 s; el comentario antiguo duplicado del intervalo fue retirado.
+- **Compatibilidad:** solo cambia el temporizador de refresco periódico en `index.html`; conserva sintaxis ES5, XHR, JSONP y el contrato CSV.
+- **Verificación realizada:** comprobación estática del valor (`900000` ms), sus usos y las referencias documentales. No se esperó 15 minutos para observar una petición real ni se probó en Tizen.
+- **Reversión:** usar `CHG-20261208-DATA-REFRESH-001`; restaurar `var DATA_REFRESH_INTERVAL = 600000;` y, si se desea recuperar el comentario anterior, añadir `/* var DATA_REFRESH_INTERVAL = 600000; */` en `index.html`. Restaurar en `README.md` y `PROJECT_CONTEXT.md` las referencias de 15 min a 30 s y la nota de valor comentado. Revertir por separado la corrección del texto de P14 en `log-changes.md`; eliminar únicamente esta entrada nueva.

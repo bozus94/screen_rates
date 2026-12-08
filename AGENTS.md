@@ -117,7 +117,6 @@ Realiza solo las comprobaciones pertinentes al cambio; no instales herramientas 
 No corrijas estos problemas como parte de otra tarea. Tenlos en cuenta para evitar regresiones y
 repórtalos si son relevantes para el trabajo solicitado.
 
-- **P14 — `index.html`:** el `meta refresh` equivale a unos 41 días.
 Para el contexto y la lista completa de problemas P1-P21, consulta `PROJECT_CONTEXT.md` §9.
 
 ## 8. Informe de entrega
