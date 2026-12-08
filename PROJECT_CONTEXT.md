@@ -204,12 +204,13 @@ técnicas de `AGENTS.md` tampoco convierten esta página en una implementación 
 ## 6. `rules.html` — documentación visual
 
 Visor estático con navegación lateral y bloque `.cursorrules` copiable. Conserva ejemplos visuales y
-documentación heredada de temas y técnicas; no es una fuente normativa. La identidad vigente está en
-la biblioteca central enlazada en `RULES.md`, y las restricciones técnicas de este proyecto están en
-`AGENTS.md`. Parte del contenido visual todavía puede diferir de esas referencias.
+documentación heredada de temas y técnicas; no es una fuente normativa. Los ejemplos BEM con prefijo
+`gsenvios-` están etiquetados como históricos y no obligan a modificar el código actual. La identidad
+vigente está en la biblioteca central enlazada en `RULES.md`, y las restricciones técnicas de este
+proyecto están en `AGENTS.md`.
 
-La implementación actual de clases usa BEM sin el prefijo `gsenvios-` que aparece en los ejemplos
-heredados de `rules.html` (P3).
+Las clases actuales del proyecto siguen las convenciones de `AGENTS.md` y no llevan el prefijo
+`gsenvios-`.
 
 ## 7. Assets y relaciones entre páginas
 
@@ -256,9 +257,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 - **P2 — Resuelto:** las páginas comparten el catálogo de agencias en `agency-config.js` y la selección,
   normalización y orden original de filas CSV activas en `GSRateData.parseActiveRows`. Cada página
   mantiene únicamente la conversión al modelo que presenta.
-- **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
-  prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
-  de marca vigente.
+- **P3 — Resuelto:** los ejemplos con prefijo `gsenvios-` en `rules.html` están marcados como
+  históricos y enlazan a las convenciones vigentes de `AGENTS.md`; no se renombraron clases del código.
 - **P4 — Resuelto: referencia de logotipo local:** `index.html` usa `assets/logo/logo.svg`; las
   versiones `logo_claro.svg` y `logo_oscuro.svg` fueron retiradas. Se conservan 22 banderas SVG y
   las siete imágenes PNG exportables.
@@ -315,5 +315,5 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 ### Relaciones entre problemas
 
 P2 y P7 quedaron resueltos mediante la configuración de agencias y utilidades de datos compartidas.
-P3 describe diferencias entre ejemplos heredados y el código actual. P17 dificulta la reutilización de
-la pantalla en otros formatos.
+P3 se resolvió identificando los ejemplos heredados en `rules.html`. P17 dificulta la reutilización
+de la pantalla en otros formatos.

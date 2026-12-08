@@ -451,3 +451,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** `shared-data.js` e `index.html` siguen en ES5; XHR/JSONP y la presentación de ambas páginas permanecen propios.
 - **Verificación realizada:** revisión estática del mapeo, alias, filtros, orden de filas y manejos P10; `git diff --check`. No se hizo prueba de carga en navegador/Tizen.
 - **Reversión:** usar `CHG-20261208-P2-001`; retirar `parseActiveRows` de `shared-data.js` y de su exportación; restaurar los bucles anteriores de `parseCSV` en `index.html` y `export.html`, incluida la función `cleanValue` de `index.html`; restaurar las descripciones anteriores de P2 y del mapeo en `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`; eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P3-001 — Marcar ejemplos CSS heredados en rules.html
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `rules.html`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** la sección 1.2 de `rules.html` presentaba como obligatorio el prefijo `gsenvios-`, aunque no es una convención del código actual.
+- **Cambio:** el encabezado y la nota de la sección identifican los ejemplos como históricos y remiten a `AGENTS.md` para las convenciones vigentes. No se modificaron clases CSS ni código de las páginas.
+- **Compatibilidad:** cambio textual de documentación; no afecta estilos, JavaScript, Tizen ni la biblioteca central de marca.
+- **Verificación realizada:** revisión estática de las referencias al prefijo y `git diff --check`; no se hizo prueba visual en navegador.
+- **Reversión:** usar `CHG-20261208-P3-001`; restaurar en `rules.html` el encabezado «Metodología BEM (Obligatorio)» y el párrafo que exigía el prefijo para todas las clases. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de §6 y el estado pendiente de P3. Eliminar únicamente esta entrada del log.
