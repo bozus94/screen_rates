@@ -107,7 +107,7 @@ El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSli
 | Ciclo | Intervalo | Efecto |
 | --- | --- | --- |
 | Actualización de datos | 15 min (`DATA_REFRESH_INTERVAL = 900000`) | Ejecuta `refreshData(true)` en silencio. |
-| Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; vuelve a mostrar el loader. |
+| Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; conserva visible la pantalla y muestra `Reintentando...`. |
 | Carrusel | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
 | Reloj | 60 s | Actualiza fecha y hora de la cabecera. |
 | Recarga completa | `meta refresh` configurado en `3600` | Recarga la página cada hora (P14 resuelto). |
@@ -121,8 +121,10 @@ El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSli
    en el mismo orden. Si coinciden, actualiza solo los valores; si cambia la estructura, reconstruye
    las tarjetas. También reconstruye el carrusel, vuelve a la página 0, parpadea los valores y
    actualiza el indicador.
-4. Si falla con datos previos, conserva lo mostrado, indica `Sin conexión` y programa un reintento.
-5. Si falla sin datos previos, muestra «Sin Datos» en ambas secciones y programa el reintento.
+4. Si falla con datos previos, conserva lo mostrado, indica `Sin conexión` y programa un reintento. Al
+   comenzar el reintento muestra `Reintentando...` sin cubrir los datos.
+5. Si falla sin datos previos, muestra «Sin Datos» en ambas secciones y programa el reintento; el
+   reintento no vuelve a mostrar el loader.
 
 Después de un éxito, limpia el reintento pendiente y programa la siguiente actualización con
 `setTimeout` recursivo, no con `setInterval`. La actualización silenciosa de envíos modifica valores
@@ -279,8 +281,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   el archivo sigue publicándose y sus URLs son visibles en el navegador, por ser una aplicación estática.
 - **P20 — Selector de exportación no muestra banderas:** `data.code.substring(0,2)` produce texto
   como `HN` o `CO`, no un emoji ni una imagen de bandera.
-- **P21 — Reintento vuelve a mostrar loader:** tras un error posterior a la carga inicial,
-  `refreshData(false)` tapa brevemente los datos anteriores que aún eran válidos.
+- **P21 — Resuelto:** el loader solo aparece durante la carga inicial. Los reintentos conservan visible
+  el contenido o «Sin Datos» y muestran `Reintentando...`; tras otro fallo, el estado vuelve a
+  `Sin conexión`.
 
 ### Presentación, compatibilidad y robustez
 

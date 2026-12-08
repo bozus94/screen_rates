@@ -109,8 +109,8 @@ el puerto `5504`; no abras las páginas con `file://`.
 - **`index.html`:** comprueba que desaparece el loader, aparecen tarjetas, el carrusel rota cada
   10 s, el indicador muestra `Actualizado HH:MM` y la consola queda limpia.
 - **Agencia:** abre `index.html?agency=badalona` y comprueba el nombre de agencia en la cabecera.
-- **Error de red:** sin conexión o con endpoint inválido, comprueba `Sin conexión` o `Sin Datos` y el
-  reintento a los 60 s.
+- **Error de red:** sin conexión o con endpoint inválido, comprueba `Sin conexión` o `Sin Datos`, el
+  indicador `Reintentando...` y el reintento a los 60 s sin que el loader tape la pantalla.
 - **`export.html`:** cambia de país, recarga con `?pais=<clave>` y comprueba que se genera el PNG.
 - **`themes.html`:** revisa las 2 × 3 combinaciones de tema y modo.
 - **`rules.html`:** revisa navegación lateral y copia del bloque de reglas.

@@ -411,3 +411,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** `agency-config.js` usa ES5 y se carga antes del código de ambas páginas. No se cambió el contrato CSV, ningún endpoint ni el transporte XHR/JSONP.
 - **Verificación realizada:** revisión estática de las diez entradas, coincidencia entre el endpoint predeterminado y el que usaba `export.html`, orden de carga y referencias; `git diff --check`. No se hizo prueba de carga en navegador/Tizen.
 - **Reversión:** usar `CHG-20261208-P19-001`; restaurar en `index.html` el objeto `agencyList` previo y retirar la asignación desde `window.GSAgencyConfig`, cambiar las referencias a `agencyConfig.defaultKey` a `"default"` y quitar la etiqueta de `agency-config.js`; en `export.html`, restaurar la URL literal de `CSV_URL` y quitar la etiqueta del catálogo; eliminar `agency-config.js`. En `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones anteriores del catálogo y P19. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P21-001 — Mantener visible la pantalla durante reintentos
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** cada reintento llamaba a `refreshData(false)` y mostraba el loader. Como `firstLoad` ya era `false`, el flujo no lo ocultaba de nuevo y podía dejar la pantalla tapada indefinidamente.
+- **Cambio:** el loader solo aparece durante la primera carga. Los refrescos silenciosos muestran `Actualizando...`; los reintentos muestran `Reintentando...` sin ocultar tarjetas previas ni los estados «Sin Datos». Si el reintento falla, el indicador pasa a `Sin conexión`; si funciona, muestra `Actualizado`.
+- **Compatibilidad:** solo JavaScript ES5 y texto de estado en `index.html`; no cambian intervalos, XHR, JSONP ni el contrato CSV.
+- **Verificación realizada:** revisión estática de las rutas de primera carga, refresco, error y reintento; `git diff --check`. No se hizo prueba visual en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P21-001`; en `index.html`, restaurar `if (!silent || firstLoad) showLoader();` y `if (silent && !firstLoad) setUpdateIndicator('Actualizando...', true);`. En `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones previas de reintento y P21. Eliminar únicamente esta entrada del log.

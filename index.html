@@ -1282,8 +1282,10 @@
 
                 log('refreshData: silent=' + silent + ', firstLoad=' + firstLoad);
 
-                if (!silent || firstLoad) showLoader();
-                if (silent && !firstLoad) setUpdateIndicator('Actualizando...', true);
+                if (firstLoad) showLoader();
+                if (!firstLoad) {
+                    setUpdateIndicator(silent ? 'Actualizando...' : 'Reintentando...', true);
+                }
 
                 loadDataFromSource(function (err, data) {
                     isLoading = false;
