@@ -679,6 +679,8 @@
     <script src="agency-config.js"></script>
     <script src="shared-data.js"></script>
     <script>
+        window.GS_PRODUCTION = true;
+
         /* ========== DETECCIÓN DE MODELO ========== */
         (function () {
             var ua = navigator.userAgent;
@@ -700,7 +702,13 @@
             if (msg === 'Script error.' || msg === 'Script error' || line === 0) {
                 return true;
             }
+            var loader = document.getElementById('loader-overlay');
+            if (loader) loader.className = 'loader-overlay hidden';
+            if (window.GS_PRODUCTION || document.getElementById('runtime-error-overlay')) {
+                return false;
+            }
             var errorDiv = document.createElement('div');
+            errorDiv.id = 'runtime-error-overlay';
             errorDiv.style.position = 'fixed';
             errorDiv.style.top = '0';
             errorDiv.style.left = '0';
@@ -711,10 +719,10 @@
             errorDiv.style.fontSize = '16px';
             errorDiv.style.maxWidth = '100%';
             errorDiv.style.wordWrap = 'break-word';
-            errorDiv.innerHTML = 'Error: ' + msg + '<br>Linea: ' + line;
+            errorDiv.appendChild(document.createTextNode('Error: ' + msg));
+            errorDiv.appendChild(document.createElement('br'));
+            errorDiv.appendChild(document.createTextNode('Línea: ' + line));
             document.body.appendChild(errorDiv);
-            var loader = document.getElementById('loader-overlay');
-            if (loader) loader.className = 'loader-overlay hidden';
             return false;
         };
 
@@ -723,7 +731,6 @@
                 ? function (msg) { console.log(msg); }
                 : function () { };
 
-            var PRODUCTION = true;
             var USE_MOCK = false;
             var DATA_REFRESH_INTERVAL = 900000;
             var RETRY_INTERVAL = 60000;
@@ -778,7 +785,7 @@
 
             function debugVisibility() {
                 var debugBar = $id("debug-info");
-                if (PRODUCTION) if (debugBar) debugBar.style.display = "none";
+                if (window.GS_PRODUCTION) if (debugBar) debugBar.style.display = "none";
             }
 
             function updateDebug(modelo, metodo, estado) {
@@ -1366,7 +1373,7 @@
                 log("===== G&SENVIOS =====");
                 log("Modelo: " + window.MODELO_TIZEN);
                 log("Método: " + (window.USAR_JSONP ? 'JSONP' : 'XHR'));
-                (PRODUCTION) ? debugVisibility() : updateDebug(window.MODELO_TIZEN, window.USAR_JSONP ? 'JSONP' : 'XHR', 'Iniciando...');
+                (window.GS_PRODUCTION) ? debugVisibility() : updateDebug(window.MODELO_TIZEN, window.USAR_JSONP ? 'JSONP' : 'XHR', 'Iniciando...');
                 initLogoFallback();
                 preloadFlagImages();
                 setAgencyName();

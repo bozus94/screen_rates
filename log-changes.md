@@ -421,3 +421,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo JavaScript ES5 y texto de estado en `index.html`; no cambian intervalos, XHR, JSONP ni el contrato CSV.
 - **Verificación realizada:** revisión estática de las rutas de primera carga, refresco, error y reintento; `git diff --check`. No se hizo prueba visual en navegador/Tizen.
 - **Reversión:** usar `CHG-20261208-P21-001`; en `index.html`, restaurar `if (!silent || firstLoad) showLoader();` y `if (silent && !firstLoad) setUpdateIndicator('Actualizando...', true);`. En `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones previas de reintento y P21. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P16-001 — Controlar el panel de errores según el modo
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** el ajuste manual `PRODUCTION = true` ocultaba el pie de diagnóstico, pero `window.onerror` seguía superponiendo un panel rojo; en desarrollo, cada error agregaba otro panel.
+- **Cambio:** una única bandera `window.GS_PRODUCTION` controla el pie y el overlay. En producción, el handler oculta el loader, no añade un panel y mantiene los errores en la consola. En desarrollo se muestra un solo panel persistente; su texto se crea con nodos de texto para no interpretar el mensaje del error como HTML.
+- **Compatibilidad:** solo JavaScript ES5 en `index.html`; se conserva `window.onerror` y el comportamiento de retorno al navegador.
+- **Verificación realizada:** revisión estática de los caminos de producción/desarrollo, deduplicación, escape del mensaje y usos de la bandera; `git diff --check`. No se hizo prueba visual en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P16-001`; en `index.html`, retirar `window.GS_PRODUCTION = true`, restaurar la creación incondicional del panel dentro de `window.onerror` y la declaración local `var PRODUCTION = true`, y volver a usar `PRODUCTION` en `debugVisibility` e `init`. En `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones previas de P16. Eliminar únicamente esta entrada del log.

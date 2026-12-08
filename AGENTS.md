@@ -33,7 +33,7 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | Cambiar el formato de tasas de envío | `shared-data.js` (`formatShipmentRate`); se consume en `index.html` y `export.html`. Mantén en ambas páginas sus mensajes de valor no disponible. |
 | Cambiar el formato de divisas | `formatCurrencyValue` en `index.html`; no comparte la regla de tasas de envío. |
 | Probar sin red | `USE_MOCK = true` en `index.html`; los datos de prueba están en `MOCK_DATA`. |
-| Ocultar la barra de depuración | `PRODUCTION = true` en `index.html`. Esto no oculta el overlay de `window.onerror`. |
+| Configurar la depuración de la pantalla | `window.GS_PRODUCTION` en `index.html`: `true` oculta el pie y el panel visual de errores; `false` muestra un único panel de error para desarrollo. Los errores siguen en la consola. |
 | Cambiar colores, tipografía o logotipo | Consultar la versión central enlazada en `RULES.md` y aplicar la identidad en las páginas afectadas. |
 | Elegir un tema | Consultar la guía central enlazada en `RULES.md`; la decisión de este proyecto está en `theme.md`. Las restricciones de implementación están en §4. |
 

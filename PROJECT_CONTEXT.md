@@ -296,9 +296,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   Fonts también depende de la red; las páginas degradan a tipografías de sistema.
 - **P15 — Resuelto:** `shared-data.js` ofrece `GSRateData.escapeHTML`; `index.html` y `export.html`
   escapan los campos del CSV antes de interpolarlos en tarjetas, opciones y atributos HTML.
-- **P16 — Depuración visible:** `PRODUCTION = false` mantiene el pie de diagnóstico visible.
-  Además, `window.onerror` dibuja un panel rojo sobre la cartelería independiente de `PRODUCTION` y
-  no deduplica errores repetidos.
+- **P16 — Resuelto:** `window.GS_PRODUCTION = true` oculta el pie y evita el panel rojo en la pantalla
+  de producción; los errores siguen disponibles en la consola. En desarrollo (`false`) se muestra
+  como máximo un panel de error para evitar superposiciones repetidas.
 - **P17 — Diseño fijo sin adaptación:** `index.html` y `export.html` carecen de `@media`; usan
   `user-scalable=no`, alturas fijas/porcentuales y `overflow: hidden`. Resolución, cantidad de
   tarjetas o textos distintos pueden recortar contenido. Las columnas están fijadas a tres para
@@ -311,4 +311,4 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 La duplicación parcial de P2 aún afecta la configuración de endpoints y el mapeo de filas; P7 quedó
 resuelto al compartir el formateo de tasas. P3 describe diferencias entre ejemplos heredados y el
-código actual. P16 y P17 dificultan la reutilización de la pantalla en otros formatos.
+código actual. P17 dificulta la reutilización de la pantalla en otros formatos.
