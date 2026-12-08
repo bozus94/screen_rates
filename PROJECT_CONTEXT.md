@@ -94,7 +94,7 @@ Todo el código está dentro de un único IIFE y se agrupa en bloques funcionale
 | Arranque y dispositivo | Detección del modelo, `window.onerror`, `init` y `DOMContentLoaded`; inicia reloj, agencia y carga. |
 | Utilidades y formato | `$id`, `trim`, `cleanValue`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
 | Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
-| Renderizado | Banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
+| Renderizado | Precarga y caché de banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
 | Datos | Mapeo de filas mediante `GSRateData.parseCSVRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
 | Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
 | Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
@@ -209,7 +209,7 @@ heredados de `rules.html` (P3).
 | Asset | Uso |
 | --- | --- |
 | `assets/logo/logo.svg` | `index.html`, elemento `<img>` con fallback de texto. |
-| `assets/flags/*.svg` | `index.html`; se referencian dinámicamente desde `flagMap`, se sondean con `Image()` y se aplican como `background-image`. Hay 22 banderas. |
+| `assets/flags/*.svg` | `index.html`; las rutas únicas de `flagMap` se precargan una vez al inicio. El resultado se conserva en memoria y se reutiliza al renderizar banderas como `background-image`. Hay 22 archivos. |
 | `assets/visuals/*.png` | `export.html`; construye la ruta desde el código del país. Hay siete imágenes. |
 
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
@@ -300,8 +300,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   `user-scalable=no`, alturas fijas/porcentuales y `overflow: hidden`. Resolución, cantidad de
   tarjetas o textos distintos pueden recortar contenido. Las columnas están fijadas a tres para
   envíos y cuatro para divisas, tanto en CSS como en JavaScript.
-- **P18 — Trabajo de imagen en cada render:** se crea un `Image()` por bandera para comprobar el
-  archivo y después se reescribe el `innerHTML`; no hay caché ni reutilización de nodos.
+- **P18 — Resuelto:** `index.html` precarga una sola vez cada ruta SVG única de `flagMap` y conserva
+  el resultado en memoria. Los renders y refrescos silenciosos reutilizan ese estado sin crear más
+  objetos `Image()` ni repetir la comprobación.
 
 ### Relaciones entre problemas
 

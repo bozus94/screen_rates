@@ -722,7 +722,7 @@
                 ? function (msg) { console.log(msg); }
                 : function () { };
 
-            var PRODUCTION = false;
+            var PRODUCTION = true;
             var USE_MOCK = false;
             var DATA_REFRESH_INTERVAL = 900000;
             var RETRY_INTERVAL = 60000;
@@ -761,6 +761,7 @@
                 MXN: "assets/flags/mx.svg", KRW: "assets/flags/kr.svg", CNY: "assets/flags/cn.svg",
                 MAD: "assets/flags/ma.svg", DOP: "assets/flags/do.svg", HKD: "assets/flags/hk.svg",
             };
+            var flagImageCache = {};
 
             var MOCK_DATA = [
                 { type: "shipment", code: "HN", name: "Honduras", value: "30.86", order: 1, active: true },
@@ -975,22 +976,58 @@
                 );
             }
 
+            function applyFlagImage(flagEl, fallbackEl, src, loaded) {
+                if (loaded) {
+                    flagEl.style.backgroundImage = "url(" + src + ")";
+                    flagEl.style.display = "block";
+                    if (fallbackEl) fallbackEl.style.display = "none";
+                } else {
+                    flagEl.style.display = "none";
+                    if (fallbackEl) fallbackEl.style.display = "block";
+                }
+            }
+
+            function finishFlagImageLoad(src, loaded) {
+                var entry = flagImageCache[src];
+                if (!entry) return;
+                entry.status = loaded ? "loaded" : "error";
+                for (var i = 0; i < entry.listeners.length; i++) {
+                    var listener = entry.listeners[i];
+                    applyFlagImage(listener.flagEl, listener.fallbackEl, src, loaded);
+                }
+                entry.listeners = [];
+            }
+
+            function preloadFlagImages() {
+                for (var code in flagMap) {
+                    if (!flagMap.hasOwnProperty(code)) continue;
+                    var src = flagMap[code];
+                    if (flagImageCache[src]) continue;
+                    flagImageCache[src] = { status: "loading", listeners: [] };
+                    (function (imageSrc) {
+                        var image = new Image();
+                        image.onload = function () { finishFlagImageLoad(imageSrc, true); };
+                        image.onerror = function () { finishFlagImageLoad(imageSrc, false); };
+                        image.src = imageSrc;
+                    }(src));
+                }
+            }
+
             function probeFlagImage(flagEl, fallbackEl, src) {
                 if (!src || !flagEl) {
                     if (fallbackEl) fallbackEl.style.display = "block";
                     return;
                 }
-                var probe = new Image();
-                probe.onload = function () {
-                    flagEl.style.backgroundImage = "url(" + src + ")";
-                    flagEl.style.display = "block";
-                    if (fallbackEl) fallbackEl.style.display = "none";
-                };
-                probe.onerror = function () {
-                    flagEl.style.display = "none";
+                var entry = flagImageCache[src];
+                if (!entry) {
                     if (fallbackEl) fallbackEl.style.display = "block";
-                };
-                probe.src = src;
+                    return;
+                }
+                if (entry.status === "loading") {
+                    entry.listeners.push({ flagEl: flagEl, fallbackEl: fallbackEl });
+                    return;
+                }
+                applyFlagImage(flagEl, fallbackEl, src, entry.status === "loaded");
             }
 
             function renderShipments() {
@@ -1338,6 +1375,7 @@
                 log("Método: " + (window.USAR_JSONP ? 'JSONP' : 'XHR'));
                 (PRODUCTION) ? debugVisibility() : updateDebug(window.MODELO_TIZEN, window.USAR_JSONP ? 'JSONP' : 'XHR', 'Iniciando...');
                 initLogoFallback();
+                preloadFlagImages();
                 setAgencyName();
                 startClock();
                 refreshData(false);

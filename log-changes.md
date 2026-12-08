@@ -391,3 +391,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** `shared-data.js` e `index.html` conservan ES5; `export.html` usa el helper compartido existente.
 - **Verificación realizada:** revisión estática de las interpolaciones dinámicas detectadas en ambas páginas y comprobación de diff; no se ejecutó prueba en navegador/Tizen.
 - **Reversión:** usar `CHG-20261208-P15-001`; retirar `escapeHTML` y su exportación en `shared-data.js`, revertir sus usos en `index.html` y `export.html` (incluido `fbEl.textContent` a `fbEl.innerHTML`), restaurar las notas previas de P15 en `AGENTS.md` y `PROJECT_CONTEXT.md`, y eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P18-001 — Precargar y reutilizar las banderas
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** cada render creaba una instancia `Image()` por bandera para comprobar la ruta; el carrusel y los refrescos podían repetir ese trabajo.
+- **Cambio:** al inicio se precarga una vez cada ruta única de `flagMap` y se almacena su estado (cargando, disponible o error) en memoria. Los renderizados aplican el resultado guardado; si una imagen aún carga, sus elementos esperan el resultado. No se repiten sondeos `Image()` en rotaciones del carrusel ni refrescos silenciosos.
+- **Compatibilidad:** solo JavaScript ES5 en `index.html`; no cambia HTML visible, rutas SVG, XHR/JSONP ni datos.
+- **Verificación realizada:** revisión estática del recorrido de precarga, caché y aplicación a nodos; `git diff --check`. No se hizo prueba visual ni medición de red en Tizen.
+- **Reversión:** usar `CHG-20261208-P18-001`; quitar `flagImageCache`, `applyFlagImage`, `finishFlagImageLoad` y `preloadFlagImages` de `index.html`; restaurar el cuerpo anterior de `probeFlagImage` que crea `new Image()` en cada llamada; quitar la llamada a `preloadFlagImages()` en `init`. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de renderizado, del asset de banderas y P18. Eliminar únicamente esta entrada del log.
