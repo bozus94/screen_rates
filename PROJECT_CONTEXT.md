@@ -77,9 +77,9 @@ La pantalla tiene diseño fijo, calculado para 1920 × 1080; no es responsive. U
 
 | Región | Elementos y comportamiento |
 | --- | --- |
-| Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde amarillo. |
+| Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde naranja. Los textos destacados usan `#F4933E` como variante de prueba. |
 | Envíos | `#rates-grid`, tarjetas `.country-card`, tres columnas fijas; cada tarjeta muestra bandera circular, nombre y valor. |
-| Divisor | Texto `DIVISAS \| EXCHANGE` con separadores amarillos. |
+| Divisor | Texto `DIVISAS \| EXCHANGE` con separadores naranjas. |
 | Divisas | `#currencies-slide`, cuatro elementos por página de carrusel. |
 | Estados vacíos | `#no-data-shipments` y `#no-data-currencies` muestran «Sin Datos». |
 | Carga | `#loader-overlay` cubre la pantalla hasta que se oculta con la clase `hidden`. |
@@ -109,7 +109,7 @@ El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSli
 | Actualización de datos | 15 min (`DATA_REFRESH_INTERVAL = 900000`) | Ejecuta `refreshData(true)` en silencio. |
 | Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; conserva visible la pantalla y muestra `Reintentando...`. |
 | Carrusel | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
-| Reloj | 60 s | Actualiza fecha y hora de la cabecera. |
+| Reloj | 60 s | Actualiza fecha y hora de la cabecera con una compensación de +50 s. |
 | Recarga completa | `meta refresh` configurado en `3600` | Recarga la página cada hora (P14 resuelto). |
 
 `refreshData(silent)` es la entrada única y evita cargas simultáneas mediante `isLoading`:

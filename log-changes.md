@@ -461,3 +461,33 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** cambio textual de documentación; no afecta estilos, JavaScript, Tizen ni la biblioteca central de marca.
 - **Verificación realizada:** revisión estática de las referencias al prefijo y `git diff --check`; no se hizo prueba visual en navegador.
 - **Reversión:** usar `CHG-20261208-P3-001`; restaurar en `rules.html` el encabezado «Metodología BEM (Obligatorio)» y el párrafo que exigía el prefijo para todas las clases. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de §6 y el estado pendiente de P3. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-BRAND-PALETTE-001 — Aplicar la paleta oficial a las páginas
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `export.html`, `themes.html` y esta entrada en `log-changes.md`.
+- **Motivo:** las tres páginas aún usaban azules y amarillos de una paleta anterior.
+- **Cambio:** se aplicaron azul corporativo `#0167A2`, azul profundo `#07304A`, naranja `#F27D16`, blanco y los grises oficiales `#F2F2F2`/`#D9D9D9`. Las transparencias de bordes y sombras derivan de colores oficiales. En fondos claros, las tasas usan azul para mantener legibilidad; el naranja queda como acento. Se conservó la estructura y el tema Alternativo de la pantalla Tizen. `rules.html` no requirió cambios porque ya mostraba la paleta oficial.
+- **Compatibilidad:** solo cambian valores de presentación; `index.html` conserva JavaScript ES5, sus pares de degradados WebKit, XHR y JSONP. No se modifican datos, tasas, endpoints ni assets.
+- **Verificación realizada:** revisión estática de los colores restantes, compatibilidad CSS/JS existente y `git diff --check`. Se intentó abrir la vista previa en `127.0.0.1:5504`, pero Live Server no estaba iniciado (`ERR_CONNECTION_REFUSED`); no se completó la revisión visual ni la prueba en Tizen.
+- **Reversión:** usar `CHG-20261208-BRAND-PALETTE-001`; restaurar en los tres HTML los valores de color previos del diff de Git, sin revertir cambios de lógica. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-TEXT-CLOCK-001 — Aclarar textos y compensar el reloj
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `export.html`, `themes.html`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** los textos destacados en naranja se percibían oscuros y el reloj del encabezado de la pantalla Tizen mostraba un desfase aproximado de 50 segundos.
+- **Cambio:** los textos destacados que usaban `#F27D16` pasan a la variante solicitada `#F4933E`; fondos, bordes y otros acentos conservan el naranja oficial. `index.html` suma 50 segundos al valor de fecha/hora del encabezado al cargar y en cada actualización del reloj. El indicador de actualización de datos no cambia.
+- **Compatibilidad:** `index.html` usa `Date.setSeconds`, compatible con ES5; no cambia el transporte XHR/JSONP ni datos.
+- **Verificación realizada:** revisión estática del alcance del ajuste, de las demás apariciones del naranja oficial y de la función de reloj; `git diff --check`. No se hizo prueba visual ni en Tizen.
+- **Reversión:** usar `CHG-20261208-TEXT-CLOCK-001`; en `index.html`, quitar la suma de 50 segundos y restaurar el color previo de los textos destacados. En `export.html` y `themes.html`, restaurar esos textos a `#F27D16`; revertir la nota de presentación/reloj en `PROJECT_CONTEXT.md`. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-FOOTER-RATE-NOTICE-001 — Añadir aviso de variación de tasa
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html` y esta entrada en `log-changes.md`.
+- **Motivo:** informar en la pantalla que la tasa puede variar al momento de realizar el envío.
+- **Cambio:** se añadió el texto solicitado como último elemento del footer, alineado a la derecha mediante el reparto existente del contenedor. Usa el naranja claro de texto `#F4933E` y permanece visible en producción cuando el bloque de depuración está oculto.
+- **Compatibilidad:** solo HTML y CSS compatible con Tizen; no se cambia JavaScript, XHR, JSONP ni datos.
+- **Verificación realizada:** revisión estática del marcado y estilos; `git diff --check`. No se hizo prueba visual en Tizen.
+- **Reversión:** usar `CHG-20261208-FOOTER-RATE-NOTICE-001`; retirar la regla `.footer-notice` y el elemento `.footer-notice` de `index.html`. Eliminar únicamente esta entrada del log.
