@@ -143,7 +143,7 @@
             const timeElement = document.getElementById('card-time');
             const downloadBtn = document.getElementById('download-btn');
 
-            const formatNumber = (num, decimals = 3) => {
+            const formatNumber = (num, decimals = 2) => {
                 const mult = Math.pow(10, decimals);
                 const rounded = Math.round(num * mult) / mult;
                 const str = rounded.toFixed(decimals);
@@ -151,7 +151,7 @@
                 const intPart = parts[0]; const decPart = parts[1] || '';
                 let result = '', count = 0;
                 for (let i = intPart.length - 1; i >= 0; i--) {
-                    if (count > 0 && count % 3 === 0) result = '.' + result;
+                    if (count > 0 && count % 2 === 0) result = '.' + result;
                     result = intPart[i] + result; count++;
                 }
                 if (decimals > 0 && decPart) result += ',' + decPart;
@@ -160,11 +160,11 @@
 
             const formatRateValue = (rate, code) => {
                 if (!rate || rate === 0) return 'SERVICIO NO DISPONIBLE';
+                if (code === 'NI' || code === 'EC') return formatNumber(rate, 2);
                 const noDecimals = ['COP', 'PYG', 'KRW', 'JPY', 'HUF', 'VND', 'CLP', 'IQD'];
-                let decimals = 2;
-                if (noDecimals.includes(code)) decimals = 0;
-                if (rate >= 1000) decimals = 0;
-                if (rate < 10) decimals = 3;
+                if (noDecimals.includes(code)) return formatNumber(rate, 0);
+                if (rate >= 1000) return formatNumber(rate, 0);
+                const decimals = 2;
                 return formatNumber(rate, decimals);
             };
 

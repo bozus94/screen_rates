@@ -941,11 +941,14 @@
                 if (!value || value === "") return "No disponible";
                 var num = parseFloat(value.toString().replace(/,/g, "."));
                 if (isNaN(num) || num === 0) return "No disponible";
-                var countryDollars = ["NI", "EC"];
-                for (var i = 0; i < countryDollars.length; i++) {
-                    if (countryDollars[i] === code) return formatNumber(num, 4);
+                if (code === "NI" || code === "EC") return formatNumber(num, 2);
+                var noDecimals = ["COP", "PYG", "KRW", "JPY", "HUF", "VND", "CLP", "IQD"];
+                var i;
+                for (i = 0; i < noDecimals.length; i++) {
+                    if (noDecimals[i] === code) return formatNumber(num, 0);
                 }
-                return num >= 1000 ? formatNumber(num, 0) : formatNumber(num, 2);
+                if (num >= 1000) return formatNumber(num, 0);
+                return formatNumber(num, 2);
             }
 
             function formatCurrencyValue(value, code) {
