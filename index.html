@@ -861,6 +861,18 @@
                 }
             }
 
+            function shipmentCardsMatch(nextShipments) {
+                var cards = document.getElementsByClassName('country-card');
+                if (cards.length !== nextShipments.length) return false;
+                for (var i = 0; i < cards.length; i++) {
+                    var codeEl = cards[i].getElementsByClassName('flag-fallback')[0];
+                    var nameEl = cards[i].getElementsByClassName('country-name')[0];
+                    if (!codeEl || codeEl.textContent !== nextShipments[i].code) return false;
+                    if (!nameEl || nameEl.textContent !== nextShipments[i].name) return false;
+                }
+                return true;
+            }
+
             function updateCurrencyValues() {
                 var slide = $id('currencies-slide');
                 if (!slide) return;
@@ -1272,7 +1284,12 @@
                             initCarousel();
                         } else {
                             log('Actualizacion silenciosa');
-                            updateShipmentValues();
+                            if (shipmentCardsMatch(shipmentsData)) {
+                                updateShipmentValues();
+                            } else {
+                                log('Cambió la composición u orden de envíos; se reconstruyen las tarjetas');
+                                renderShipments();
+                            }
                             buildCarouselPages();
                             /* CORRECCIÓN: Reiniciar carrusel en slide 0 al actualizar */
                             currentSlide = 0;

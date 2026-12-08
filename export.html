@@ -135,7 +135,7 @@
             const CSV_URL = 'https://script.google.com/macros/s/AKfycbwmNgg2V8PzcWHrOXSD8mNA4MALz46u50xb9Ol15Svj5D5A1bDOvKxLUs2krySTT8Behg/exec';
 
             let ratesData = null;
-            let currentCountry = 'honduras';
+            let currentCountry = 'hn';
             let isLoading = false;
 
             const selector = document.getElementById('country-selector');
@@ -192,11 +192,11 @@
             };
 
             const getFallbackData = () => ({
-                honduras: { country: 'HONDURAS', code: 'HNL', rate: 30.86, rateFormatted: '30,86', visual: 'assets/visuals/honduras.png', enabled: true, order: 1 },
-                colombia: { country: 'COLOMBIA', code: 'COP', rate: 4066, rateFormatted: '4.066', visual: 'assets/visuals/colombia.png', enabled: true, order: 2 },
-                republicaDominicana: { country: 'REP. DOMINICANA', code: 'DOP', rate: 68.47, rateFormatted: '68,47', visual: 'assets/visuals/republica_dominicana.png', enabled: true, order: 3 },
-                estadosUnidos: { country: 'ESTADOS UNIDOS', code: 'USD', rate: 1.05, rateFormatted: '1,05', visual: 'assets/visuals/estados_unidos.png', enabled: true, order: 4 },
-                bolivia: { country: 'BOLIVIA', code: 'BOB', rate: 0, rateFormatted: 'SERVICIO NO DISPONIBLE', visual: 'assets/visuals/bolivia.png', enabled: false, order: 5 }
+                hn: { country: 'HONDURAS', code: 'HN', rate: 30.86, rateFormatted: '30,86', visual: 'assets/visuals/hn.png', enabled: true, order: 1 },
+                co: { country: 'COLOMBIA', code: 'CO', rate: 4066, rateFormatted: '4.066', visual: 'assets/visuals/co.png', enabled: true, order: 2 },
+                do: { country: 'REP. DOMINICANA', code: 'DO', rate: 68.47, rateFormatted: '68,47', visual: 'assets/visuals/do.png', enabled: true, order: 3 },
+                us: { country: 'ESTADOS UNIDOS', code: 'US', rate: 1.05, rateFormatted: '1,05', visual: 'assets/flags/us.svg', enabled: true, order: 4 },
+                bo: { country: 'BOLIVIA', code: 'BO', rate: 0, rateFormatted: 'SERVICIO NO DISPONIBLE', visual: 'assets/visuals/bo.png', enabled: false, order: 5 }
             });
 
             const loadData = async () => {
@@ -229,7 +229,7 @@
                 });
                 selector.innerHTML = html;
                 if (ratesData[currentCountry]) { selector.value = currentCountry; }
-                else { const firstKey = keys[0] || 'honduras'; selector.value = firstKey; currentCountry = firstKey; }
+                else { const firstKey = keys[0] || 'hn'; selector.value = firstKey; currentCountry = firstKey; }
             };
 
             const updateCard = (countryKey) => {
@@ -260,10 +260,18 @@
             const getCountryFromURL = () => {
                 const params = new URLSearchParams(window.location.search);
                 const pais = params.get('pais');
+                const legacyKeys = {
+                    honduras: 'hn',
+                    colombia: 'co',
+                    republicaDominicana: 'do',
+                    estadosUnidos: 'us',
+                    bolivia: 'bo'
+                };
                 if (pais && ratesData && ratesData[pais]) return pais;
-                if (ratesData && ratesData['honduras']) return 'honduras';
+                if (pais && legacyKeys[pais] && ratesData && ratesData[legacyKeys[pais]]) return legacyKeys[pais];
+                if (ratesData && ratesData['hn']) return 'hn';
                 if (ratesData) { const keys = Object.keys(ratesData); if (keys.length > 0) return keys[0]; }
-                return 'honduras';
+                return 'hn';
             };
 
             const exportAsImage = async () => {

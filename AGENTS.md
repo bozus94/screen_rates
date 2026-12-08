@@ -116,9 +116,6 @@ Realiza solo las comprobaciones pertinentes al cambio; no instales herramientas 
 No corrijas estos problemas como parte de otra tarea. Tenlos en cuenta para evitar regresiones y
 repórtalos si son relevantes para el trabajo solicitado.
 
-- **P8 — Refresco silencioso:** solo reescribe los valores de envíos; si cambia su orden, los datos
-  pueden quedar asociados a otras tarjetas. Revisa esa función antes de cambiar el orden.
-- **P6 — Fallback de `export.html`:** apunta a imágenes inexistentes.
 - **P11 — `themes.html`:** el fondo del tema Alternativo oscuro no se aplica por CSS inalcanzable.
 - **P14 — `index.html`:** el `meta refresh` equivale a unos 41 días.
 - **P9 — `?agency=` vacío:** borra el título de la cabecera.

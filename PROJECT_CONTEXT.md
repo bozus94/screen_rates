@@ -115,15 +115,17 @@ El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSli
 1. En la primera carga muestra el loader, descarga y analiza el CSV.
 2. En la primera carga exitosa o al recuperarse sin datos previos, oculta los estados vacíos, vuelve
    a pintar envíos y reinicia el carrusel.
-3. En una actualización silenciosa, actualiza valores sobre tarjetas existentes, reconstruye las
-   páginas del carrusel, vuelve a la página 0, parpadea los valores y actualiza el indicador.
+3. En una actualización silenciosa, comprueba que las tarjetas mantengan cantidad, códigos y nombres
+   en el mismo orden. Si coinciden, actualiza solo los valores; si cambia la estructura, reconstruye
+   las tarjetas. También reconstruye el carrusel, vuelve a la página 0, parpadea los valores y
+   actualiza el indicador.
 4. Si falla con datos previos, conserva lo mostrado, indica `Sin conexión` y programa un reintento.
 5. Si falla sin datos previos, muestra «Sin Datos» en ambas secciones y programa el reintento.
 
 Después de un éxito, limpia el reintento pendiente y programa la siguiente actualización con
 `setTimeout` recursivo, no con `setInterval`. La actualización silenciosa de envíos modifica valores
-por índice sin volver a asociar nombres y banderas; si cambia la composición u orden del CSV, puede
-desalinear las tarjetas (P8).
+por índice solo cuando la cantidad, el código y el nombre de cada tarjeta coinciden con la respuesta
+nueva; si difieren, vuelve a renderizar las tarjetas para conservar su asociación correcta (P8).
 
 ### 3.4 Dispositivo y transporte
 
@@ -165,8 +167,10 @@ nombre `G&SENVIOS_<clave>_<fecha>.png`.
   `rate = 0` se muestra como `SERVICIO NO DISPONIBLE`.
 - La imagen se busca en `assets/visuals/<codigo>.png`; si falta, aparece el `alt`.
 - `?pais=<clave>` preselecciona el país; cambiar el selector actualiza la URL con `history.pushState`.
-- Si la descarga falla se usa `getFallbackData()` con cinco países y tasas fijas. Sus claves y rutas
-  de imagen no coinciden con el esquema real ni con los archivos disponibles (P6).
+- Si la descarga falla se usa `getFallbackData()` con cinco países y tasas fijas. Las claves usan
+  códigos ISO en minúsculas; sus imágenes apuntan a assets existentes. Estados Unidos usa
+  `assets/flags/us.svg` porque no hay `assets/visuals/us.png`. Los parámetros antiguos por nombre se
+  traducen a sus claves ISO correspondientes.
 - La fecha y hora se actualizan cada 60 s. La exportación depende de `html2canvas` desde CDN (P13).
 
 ## 5. `themes.html` — visor del sistema de diseño
@@ -254,15 +258,13 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 ### Datos y comportamiento
 
-- **P6 — Fallback de `export.html` inconsistente:** usa claves por nombre (`honduras`,
-  `republicaDominicana`) y rutas como `assets/visuals/honduras.png`, aunque los datos reales usan
-  claves por código (`hn`, `co`, …) y las imágenes siguen el mismo código (`hn.png`). Además,
-  `?pais=honduras` deja de funcionar al cargar datos reales.
+- **P6 — Resuelto:** el fallback usa claves ISO minúsculas y rutas de imágenes existentes. Los
+  parámetros heredados (`?pais=honduras`, etc.) se convierten a la clave ISO al cargar datos reales.
 - **P7 — Resuelto:** ambas páginas usan `GSRateData.formatShipmentRate`; las tasas menores de 1000
   llevan dos decimales y las tasas desde 1000 no llevan decimales.
-- **P8 — Refresco silencioso puede desalinear tarjetas:** actualiza valores por índice sin repintar
-  nombres y banderas. Si se añaden, quitan o reordenan países, puede asociar el valor al país
-  incorrecto. En divisas solo se repinta la página actual (página 0 al reiniciar).
+- **P8 — Resuelto:** antes de actualizar valores por índice, `index.html` comprueba cantidad, código
+  y nombre de las tarjetas. Si cambian o reordenan países, reconstruye la rejilla. El carrusel de
+  divisas se recompone con los datos nuevos y vuelve a mostrar la página 0.
 - **P9 — Cabecera vacía sin agencia:** `agencyList.default.name` es cadena vacía y `setAgencyName`
   reemplaza `OFICINA PRINCIPAL`; sin `?agency=`, el título queda vacío.
 - **P10 — Dependencia silenciosa de `activo`:** si falta esa columna, `parseCSV` descarta todas las

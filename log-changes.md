@@ -299,3 +299,36 @@ function formatShipmentRate(rate) {
 - **Motivo:** documentar el helper compartido, el formato vigente de tasas, el logo local y el alcance parcial de P2; marcar P4 y P7 resueltos.
 - **Cambio:** `shared-data.js` queda descrito como dependencia ES5 de `index.html` y `export.html`; las reglas de transporte y presentación siguen siendo propias de cada página. Se añade a `AGENTS.md` la obligación de registrar cada cambio con código y pasos de reversión.
 - **Reversión:** usar `CHG-20261208-DOCS-001`. En `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar únicamente los párrafos y entradas de árbol/lista sustituidos por este cambio, usando la versión anterior de cada bloque en el historial Git; conservar los pines de biblioteca y demás cambios ajenos a este código. Eliminar únicamente esta entrada para deshacer el registro.
+
+## CHG-20261208-P6-001 — Alinear el fallback de exportación con claves ISO
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `export.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** el fallback usaba claves por nombre y varias rutas PNG inexistentes; además, los enlaces heredados `?pais=<nombre>` no coincidían con las claves del CSV real.
+- **Cambio:** las cinco claves del fallback ahora son `hn`, `co`, `do`, `us` y `bo`; las rutas apuntan a recursos existentes. EE. UU. usa `assets/flags/us.svg`, ya que no hay un PNG `us.png`. Los parámetros antiguos por nombre se traducen a las claves ISO cuando estas existen. No se cambiaron los valores de tasa, las columnas CSV ni los endpoints.
+- **Verificación realizada:** comprobación estática de las rutas usadas por el fallback y revisión de que `?pais=` conserve la selección ISO y traduzca las claves heredadas; no se ejecutó prueba en navegador.
+- **Reversión:** usar `CHG-20261208-P6-001`; restaurar `currentCountry = 'honduras'`, el fallback y las ramas por defecto de `updateSelector`/`getCountryFromURL` a los bloques siguientes. Reponer también el aviso P6 en `AGENTS.md` y la descripción anterior en `PROJECT_CONTEXT.md`.
+
+### Bloque anterior de `getFallbackData`
+
+```javascript
+const getFallbackData = () => ({
+    honduras: { country: 'HONDURAS', code: 'HNL', rate: 30.86, rateFormatted: '30,86', visual: 'assets/visuals/honduras.png', enabled: true, order: 1 },
+    colombia: { country: 'COLOMBIA', code: 'COP', rate: 4066, rateFormatted: '4.066', visual: 'assets/visuals/colombia.png', enabled: true, order: 2 },
+    republicaDominicana: { country: 'REP. DOMINICANA', code: 'DOP', rate: 68.47, rateFormatted: '68,47', visual: 'assets/visuals/republica_dominicana.png', enabled: true, order: 3 },
+    estadosUnidos: { country: 'ESTADOS UNIDOS', code: 'USD', rate: 1.05, rateFormatted: '1,05', visual: 'assets/visuals/estados_unidos.png', enabled: true, order: 4 },
+    bolivia: { country: 'BOLIVIA', code: 'BOB', rate: 0, rateFormatted: 'SERVICIO NO DISPONIBLE', visual: 'assets/visuals/bolivia.png', enabled: false, order: 5 }
+});
+```
+
+La función anterior de URL devolvía `honduras` como clave por defecto, y `updateSelector` también usaba esa clave si no había opciones. Restaurar esos valores completa la reversión de selección.
+
+## CHG-20261208-P8-001 — Evitar desalineación de tarjetas en refrescos
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `index.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** `updateShipmentValues()` actualizaba por índice aunque la composición u orden de países pudiera cambiar entre respuestas CSV.
+- **Cambio:** antes de actualizar valores, `shipmentCardsMatch()` compara cantidad, código y nombre en cada posición. Si coincide, actualiza los valores sin reconstruir el DOM; si difiere, vuelve a renderizar la rejilla. El carrusel sigue reconstruyéndose con los datos nuevos y empieza en la página 0.
+- **Compatibilidad:** la función añadida usa ES5 en `index.html`; no cambia XHR, JSONP ni el contrato CSV.
+- **Verificación realizada:** revisión estática del helper, sus llamadas y las reglas de compatibilidad; no se ejecutó prueba en navegador ni en Tizen.
+- **Reversión:** usar `CHG-20261208-P8-001`; quitar `shipmentCardsMatch()` y sustituir la condición nueva en `refreshData` por `updateShipmentValues();`. Reponer la descripción P8 en `AGENTS.md` y el texto previo en `PROJECT_CONTEXT.md`.
