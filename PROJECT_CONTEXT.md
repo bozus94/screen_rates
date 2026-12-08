@@ -57,8 +57,9 @@ parser no admite saltos de línea dentro de un campo y descarta los caracteres `
 | `orden` | `order` | Entero de ordenación; un valor inválido se convierte en `999`. |
 
 La lectura de cabeceras no distingue mayúsculas ni acentos. Se descartan las filas sin `activo`
-verdadero o cuyo `tipo` no se reconozca. Si falta la columna `activo`, no se muestra ninguna fila
-(P10). `index.html` admite envíos y divisas; `export.html`, únicamente envíos.
+verdadero o cuyo `tipo` no se reconozca. `index.html` informa «CSV sin columna activo/active» en
+los estados vacíos cuando falta esa cabecera (P10 resuelto). `index.html` admite envíos y divisas;
+`export.html`, únicamente envíos.
 
 **El contrato CSV y los endpoints tienen consumidores fuera del repositorio.** No los cambies sin
 autorización explícita; las restricciones de trabajo están en `AGENTS.md`.
@@ -153,7 +154,8 @@ La detección usa `navigator.userAgent`: `Maple2012` → `s2-maple`; `Tizen 2.4`
 
 `getAgencyFromURL` procesa manualmente `?agency=` y devuelve `default` si la clave no existe en
 `agencyList`. `setAgencyName` escribe el nombre y `getCsvUrl` obtiene el endpoint. La agencia
-`default` tiene nombre vacío, por lo que la cabecera queda vacía sin parámetro (P9).
+`default` tiene nombre vacío intencionalmente: `/index.html` sirve como página de prueba sin cabecera
+de agencia; cada pantalla Tizen de producción se configura con `?agency=<clave>` (P9).
 
 ## 4. `export.html` — tarjeta de tasa PNG
 
@@ -187,9 +189,9 @@ una tarjeta esqueleto se reemplaza a los tres segundos por «Última actualizaci
 
 Es una herramienta de escritorio, no el CSS de producción: utiliza variables CSS,
 `backdrop-filter`, `gap`, `100vh` y `flex-wrap`. Estas características no deben trasladarse a la
-pantalla Tizen. El fondo radial de Alternativo oscuro no se aplica por un selector inalcanzable
-(P11); las restricciones técnicas de `AGENTS.md` tampoco convierten esta página en una
-implementación Tizen (P12).
+pantalla Tizen. El fondo radial de Alternativo oscuro aplica directamente al `body`; el modo Auto
+se resuelve desde JavaScript consultando `prefers-color-scheme` (P11 resuelto). Las restricciones
+técnicas de `AGENTS.md` tampoco convierten esta página en una implementación Tizen (P12).
 
 ## 6. `rules.html` — documentación visual
 
@@ -265,10 +267,10 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 - **P8 — Resuelto:** antes de actualizar valores por índice, `index.html` comprueba cantidad, código
   y nombre de las tarjetas. Si cambian o reordenan países, reconstruye la rejilla. El carrusel de
   divisas se recompone con los datos nuevos y vuelve a mostrar la página 0.
-- **P9 — Cabecera vacía sin agencia:** `agencyList.default.name` es cadena vacía y `setAgencyName`
-  reemplaza `OFICINA PRINCIPAL`; sin `?agency=`, el título queda vacío.
-- **P10 — Dependencia silenciosa de `activo`:** si falta esa columna, `parseCSV` descarta todas las
-  filas y la pantalla queda en «Sin Datos» sin explicar la causa.
+- **P9 — Comportamiento intencional:** `agencyList.default.name` está vacío para que la página de
+  prueba no muestre una agencia. Las pantallas Tizen de producción incluyen `?agency=<clave>`.
+- **P10 — Resuelto:** `shared-data.js` detecta si existe `activo`/`active`; `index.html` muestra un
+  diagnóstico específico en las dos secciones vacías si no está presente. No cambia el contrato CSV.
 - **P14 — `meta refresh` mal escalado:** `content="3600000"` se interpreta en segundos, unos 41,7
   días, no una hora. El refresco de datos ocurre cada 30 s.
 - **P19 — Endpoints de agencias embebidos:** once URLs de despliegue Apps Script están en
@@ -281,9 +283,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 ### Presentación, compatibilidad y robustez
 
-- **P11 — CSS inalcanzable en `themes.html`:** `.theme-alternativo.theme-dark body` no coincide
-  porque las clases están en el propio `body`. El bloque `@media (prefers-color-scheme: dark)`
-  tampoco se alcanza porque `updateTheme` siempre aplica `theme-light` o `theme-dark`.
+- **P11 — Resuelto:** el selector del fondo radial apunta al `body` que lleva las clases del tema.
+  Se retiró el bloque `@media` sin efecto; el modo Auto ya aplica la clase de modo desde JavaScript.
 - **P12 — El visor usa CSS incompatible con Tizen:** `themes.html` utiliza variables CSS,
   `backdrop-filter`, `gap` y `100vh`, prohibidos para la pantalla de producción. Es una herramienta
   de escritorio y su CSS no debe copiarse a `index.html`.

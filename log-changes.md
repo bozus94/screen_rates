@@ -332,3 +332,32 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** la función añadida usa ES5 en `index.html`; no cambia XHR, JSONP ni el contrato CSV.
 - **Verificación realizada:** revisión estática del helper, sus llamadas y las reglas de compatibilidad; no se ejecutó prueba en navegador ni en Tizen.
 - **Reversión:** usar `CHG-20261208-P8-001`; quitar `shipmentCardsMatch()` y sustituir la condición nueva en `refreshData` por `updateShipmentValues();`. Reponer la descripción P8 en `AGENTS.md` y el texto previo en `PROJECT_CONTEXT.md`.
+
+## CHG-20261208-P9-001 — Registrar la cabecera vacía como comportamiento intencional
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** el valor vacío de `agencyList.default.name` es intencional en la página de prueba; las pantallas Tizen de producción siempre cargan con `?agency=<clave>`.
+- **Cambio:** se documentó que no debe añadirse un nombre de agencia por defecto. P9 deja de figurar entre los problemas que requieren corrección.
+- **Código:** sin cambios en `index.html`.
+- **Reversión:** usar `CHG-20261208-P9-001`; restaurar el texto anterior de `/index.html` en `README.md`, retirar la nota de comportamiento intencional de `AGENTS.md`, y volver a describir la cabecera vacía como problema P9 en `PROJECT_CONTEXT.md`.
+
+## CHG-20261208-P10-001 — Diagnosticar CSV sin columna de activación
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `shared-data.js`, `index.html`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** la ausencia de `activo`/`active` hacía que todas las filas se descartaran y la pantalla solo indicara «Sin Datos».
+- **Cambio:** `parseCSVRows` expone en el arreglo `hasActiveColumn`; `index.html` valida esa propiedad y, si falta la cabecera, muestra «CSV sin columna activo/active» en ambos estados vacíos. Otros errores siguen mostrando «Sin Datos». El contrato CSV y los datos no cambian.
+- **Compatibilidad:** solo sintaxis ES5 en `shared-data.js` e `index.html`; XHR, JSONP y la carga de Tizen permanecen iguales.
+- **Verificación realizada:** revisión estática de la validación, propagación del error y texto de estado; no se ejecutó prueba en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P10-001`. En `shared-data.js`, quitar la asignación `rows.hasActiveColumn = ...` y restaurar el `return []` original para CSV de menos de dos líneas. En `index.html`, restaurar `showNoData()` sin parámetro ni modificación de los spans, quitar la validación `!rows.hasActiveColumn` de `parseCSV`, quitar la comprobación `parsed.error` y cambiar la llamada del error a `showNoData()`. En `PROJECT_CONTEXT.md`, restaurar las dos descripciones previas de P10. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P11-001 — Aplicar el fondo de Alternativo oscuro
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `themes.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** el selector del fondo radial esperaba un elemento `body` descendiente, aunque las clases del tema están aplicadas al propio `body`. Además, el bloque automático de tema oscuro era inalcanzable porque JavaScript ya asigna explícitamente una clase de modo.
+- **Cambio:** el selector ahora apunta a `body.theme-alternativo.theme-dark`; se eliminó el bloque `@media` redundante. La opción Auto sigue detectando la preferencia del sistema en JavaScript y aplica la clase correspondiente.
+- **Compatibilidad:** solo afecta a `themes.html`, herramienta de escritorio; no cambia `index.html` ni el CSS Tizen.
+- **Verificación realizada:** revisión estática del selector, de las clases que asigna `updateTheme` y de referencias restantes a P11; no se hizo comprobación visual en navegador.
+- **Reversión:** usar `CHG-20261208-P11-001`; en `themes.html`, restaurar `.theme-alternativo.theme-dark body` y reinsertar el bloque `@media (prefers-color-scheme: dark)` anterior a `/* BASE */`. En `AGENTS.md`, volver a añadir el aviso P11 en §7. En `PROJECT_CONTEXT.md`, restaurar la descripción anterior de §5 y el texto de P11 en §9. Eliminar únicamente esta entrada del log.

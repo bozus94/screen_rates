@@ -228,21 +228,6 @@
         }
 
         /* ============================================================
-           DARK MODE AUTOMÁTICO
-           ============================================================ */
-        @media (prefers-color-scheme: dark) {
-            body.theme-oficial:not(.theme-light):not(.theme-dark) {
-                --bg: #0a1628;
-                --surface: rgba(13, 59, 142, 0.5);
-                --text: #FFFFFF;
-                --card-bg: rgba(13, 59, 142, 0.45);
-                --card-text: #FFFFFF;
-                --card-title: #FFFFFF;
-                --card-value: #FFFFFF;
-            }
-        }
-
-        /* ============================================================
            BASE
            ============================================================ */
         body {
@@ -250,7 +235,7 @@
             color: var(--text);
         }
 
-        .theme-alternativo.theme-dark body {
+        body.theme-alternativo.theme-dark {
             background: -webkit-radial-gradient(20% 10%, circle, #0D3B8E 0%, #071F4A 100%);
             background: radial-gradient(circle at 20% 10%, #0D3B8E 0%, #071F4A 100%);
         }

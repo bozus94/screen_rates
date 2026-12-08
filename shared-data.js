@@ -6,7 +6,11 @@
 
     function parseCSVRows(csvText) {
         var lines = String(csvText).replace(/\r/g, "").split("\n");
-        if (lines.length < 2) return [];
+        if (lines.length < 2) {
+            var emptyRows = [];
+            emptyRows.hasActiveColumn = false;
+            return emptyRows;
+        }
 
         var rawHeaders = lines[0].split(",");
         var headers = [];
@@ -15,6 +19,7 @@
         for (h = 0; h < rawHeaders.length; h++) {
             headers.push(trim(rawHeaders[h]).toLowerCase());
         }
+        rows.hasActiveColumn = headers.indexOf("activo") !== -1 || headers.indexOf("active") !== -1;
 
         var i;
         for (i = 1; i < lines.length; i++) {

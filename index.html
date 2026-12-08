@@ -724,7 +724,7 @@
 
             var PRODUCTION = false;
             var USE_MOCK = false;
-            var DATA_REFRESH_INTERVAL = 30000;
+            var DATA_REFRESH_INTERVAL = 600000;
             /* var DATA_REFRESH_INTERVAL = 600000; */
             var RETRY_INTERVAL = 60000;
             var CAROUSEL_INTERVAL = 10000;
@@ -808,7 +808,12 @@
                 if (el) { el.className = "loader-overlay hidden"; }
             }
 
-            function showNoData() {
+            function showNoData(message) {
+                var text = message || 'Sin Datos';
+                var shipmentMessage = $id('no-data-shipments').getElementsByTagName('span')[0];
+                var currencyMessage = $id('no-data-currencies').getElementsByTagName('span')[0];
+                if (shipmentMessage) shipmentMessage.innerHTML = text;
+                if (currencyMessage) currencyMessage.innerHTML = text;
                 $id('no-data-shipments').style.display = '';
                 $id('no-data-currencies').style.display = '';
                 $id('rates-grid').innerHTML = '';
@@ -1086,6 +1091,9 @@
                 var rows = window.GSRateData.parseCSVRows(csvText);
                 var shipmentsTemp = [];
                 var currenciesTemp = [];
+                if (!rows.hasActiveColumn) {
+                    return { shipments: shipmentsTemp, currencies: currenciesTemp, error: 'CSV sin columna activo/active' };
+                }
                 for (var i = 0; i < rows.length; i++) {
                     var obj = rows[i];
                     var typeRaw = (obj.tipo || obj.type || "").toLowerCase();
@@ -1220,6 +1228,10 @@
                         return;
                     }
                     var parsed = parseCSV(csvText);
+                    if (parsed.error) {
+                        callback(new Error(parsed.error), null);
+                        return;
+                    }
                     if (parsed.shipments.length === 0 && parsed.currencies.length === 0) {
                         log('loadDataFromSource: CSV vacío');
                         callback(new Error('CSV vacío'), null);
@@ -1253,7 +1265,7 @@
                         updateDebug(window.MODELO_TIZEN, window.USAR_JSONP ? 'JSONP' : 'XHR', 'FALLÓ: ' + err.message);
 
                         if (shipmentsData.length === 0) {
-                            showNoData();
+                            showNoData(err.message === 'CSV sin columna activo/active' ? err.message : 'Sin Datos');
                             clearCarousel();
                         }
 

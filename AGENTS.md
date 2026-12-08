@@ -27,6 +27,7 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | --- | --- |
 | Cambiar una tasa o activar/desactivar un país | Hoja de cálculo de origen; no es un cambio de código. |
 | Añadir o cambiar una agencia | `agencyList` en `index.html` (clave, nombre y URL `/exec`). |
+| Cabecera vacía en `/index.html` sin `?agency=` | Comportamiento intencional de la página de prueba. Las pantallas de producción incluyen `?agency=<clave>`; no añadas un nombre por defecto. |
 | Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
 | Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
 | Cambiar el formato de tasas de envío | `shared-data.js` (`formatShipmentRate`); se consume en `index.html` y `export.html`. Mantén en ambas páginas sus mensajes de valor no disponible. |
@@ -116,10 +117,7 @@ Realiza solo las comprobaciones pertinentes al cambio; no instales herramientas 
 No corrijas estos problemas como parte de otra tarea. Tenlos en cuenta para evitar regresiones y
 repórtalos si son relevantes para el trabajo solicitado.
 
-- **P11 — `themes.html`:** el fondo del tema Alternativo oscuro no se aplica por CSS inalcanzable.
 - **P14 — `index.html`:** el `meta refresh` equivale a unos 41 días.
-- **P9 — `?agency=` vacío:** borra el título de la cabecera.
-
 Para el contexto y la lista completa de problemas P1-P21, consulta `PROJECT_CONTEXT.md` §9.
 
 ## 8. Informe de entrega

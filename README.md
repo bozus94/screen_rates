@@ -46,7 +46,7 @@ comandos ni scripts de despliegue.
 
 | URL | Resultado |
 | --- | --- |
-| `/index.html` | Pantalla de la agencia predeterminada. Actualmente el nombre configurado para `default` está vacío. |
+| `/index.html` | Página de prueba sin agencia; la cabecera queda vacía intencionalmente. En producción, cada pantalla usa `?agency=<clave>`. |
 | `/index.html?agency=badalona` | Pantalla usando la agencia indicada; las claves están en `agencyList` dentro de `index.html`. |
 | `/export.html` | Tarjeta del primer país devuelto por el CSV. |
 | `/export.html?pais=<clave>` | Preselecciona el país indicado por su clave. |
