@@ -144,6 +144,17 @@
             const dateElement = document.getElementById('card-date');
             const timeElement = document.getElementById('card-time');
             const downloadBtn = document.getElementById('download-btn');
+            const countryFlagEmoji = {
+                HN: '🇭🇳', CO: '🇨🇴', DO: '🇩🇴', BO: '🇧🇴', EC: '🇪🇨', NI: '🇳🇮',
+                PY: '🇵🇾', PE: '🇵🇪', MA: '🇲🇦', PK: '🇵🇰', BR: '🇧🇷', PH: '🇵🇭',
+                US: '🇺🇸', GB: '🇬🇧', CH: '🇨🇭', JP: '🇯🇵', CA: '🇨🇦', AU: '🇦🇺',
+                MX: '🇲🇽', KR: '🇰🇷', CN: '🇨🇳', HK: '🇭🇰'
+            };
+
+            const getCountryFlag = (code) => {
+                const countryCode = String(code || '').substring(0, 2).toUpperCase();
+                return countryFlagEmoji[countryCode] || countryCode;
+            };
 
             /* ========== XHR ========== */
             const loadCSV = () => {
@@ -225,7 +236,7 @@
                 let html = '';
                 keys.forEach(key => {
                     const data = ratesData[key];
-                    const flag = data.code.substring(0, 2);
+                    const flag = getCountryFlag(data.code);
                     html += `<option value="${window.GSRateData.escapeHTML(key)}">${window.GSRateData.escapeHTML(flag)} ${window.GSRateData.escapeHTML(data.country)}</option>`;
                 });
                 selector.innerHTML = html;

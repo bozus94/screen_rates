@@ -168,6 +168,8 @@ El flujo es: solicitud XHR al endpoint por defecto → `parseCSV` (solo envíos)
 nombre `G&SENVIOS_<clave>_<fecha>.png`.
 
 - Cada registro se representa como `{ country, code, rate, rateFormatted, visual, enabled, order }`.
+- El selector muestra una bandera emoji según el prefijo ISO de dos letras del código; si no hay
+  correspondencia, conserva el código como alternativa. La apariencia del emoji depende del sistema.
 - `GSRateData.parseRate` y `GSRateData.formatShipmentRate` de `shared-data.js` procesan y formatean
   las tasas igual que en `index.html`: menores de 1000 con dos decimales y desde 1000 sin decimales.
   `rate = 0` se muestra como `SERVICIO NO DISPONIBLE`.
@@ -279,8 +281,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 - **P19 — Resuelto parcialmente:** catálogo de agencias centralizado en `agency-config.js`, consumido
   por `index.html` y `export.html`. Cambiar una agencia ya no requiere editar el código de las páginas;
   el archivo sigue publicándose y sus URLs son visibles en el navegador, por ser una aplicación estática.
-- **P20 — Selector de exportación no muestra banderas:** `data.code.substring(0,2)` produce texto
-  como `HN` o `CO`, no un emoji ni una imagen de bandera.
+- **P20 — Resuelto:** el selector de `export.html` muestra el emoji de bandera según un mapa ISO; los
+  códigos sin correspondencia permanecen como texto.
 - **P21 — Resuelto:** el loader solo aparece durante la carga inicial. Los reintentos conservan visible
   el contenido o «Sin Datos» y muestran `Reintentando...`; tras otro fallo, el estado vuelve a
   `Sin conexión`.

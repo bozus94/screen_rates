@@ -431,3 +431,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo JavaScript ES5 en `index.html`; se conserva `window.onerror` y el comportamiento de retorno al navegador.
 - **Verificación realizada:** revisión estática de los caminos de producción/desarrollo, deduplicación, escape del mensaje y usos de la bandera; `git diff --check`. No se hizo prueba visual en navegador/Tizen.
 - **Reversión:** usar `CHG-20261208-P16-001`; en `index.html`, retirar `window.GS_PRODUCTION = true`, restaurar la creación incondicional del panel dentro de `window.onerror` y la declaración local `var PRODUCTION = true`, y volver a usar `PRODUCTION` en `debugVisibility` e `init`. En `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar las descripciones previas de P16. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P20-001 — Mostrar banderas en el selector de exportación
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `export.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** el selector mostraba las dos primeras letras del código como si fueran una bandera.
+- **Cambio:** se añadió un mapa ISO de emojis de bandera para los países disponibles en la pantalla; el selector usa el emoji y mantiene el nombre. Si un código no tiene correspondencia, se muestra el código como alternativa. La selección, los parámetros URL y la exportación PNG no cambian.
+- **Compatibilidad:** solo afecta a `export.html`, herramienta de escritorio; la representación emoji puede variar según la plataforma.
+- **Verificación realizada:** revisión estática de los códigos ISO cubiertos y del fallback; `git diff --check`. No se hizo prueba visual en navegador.
+- **Reversión:** usar `CHG-20261208-P20-001`; retirar `countryFlagEmoji` y `getCountryFlag` de `export.html`, restaurar `const flag = data.code.substring(0, 2);` en `updateSelector`, y restaurar las notas previas de P20 en `AGENTS.md` y `PROJECT_CONTEXT.md`. Eliminar únicamente esta entrada del log.
