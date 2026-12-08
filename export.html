@@ -173,22 +173,15 @@
             };
 
             const parseCSV = (csvText) => {
-                const rows = window.GSRateData.parseCSVRows(csvText);
+                const rows = window.GSRateData.parseActiveRows(csvText, false).shipments;
                 const result = {};
                 for (let i = 0; i < rows.length; i++) {
-                    const obj = rows[i];
-                    const typeRaw = (obj.tipo || obj.type || '').toLowerCase();
-                    const isShipment = typeRaw === 'envio' || typeRaw === 'envios' || typeRaw === 'shipment';
-                    if (!isShipment) continue;
-                    const code = (obj.codigo || obj.code || '').toUpperCase();
-                    const name = obj.nombre || obj.name || '';
-                    const valueRaw = obj.valor || obj.value || '';
-                    const activeRaw = (obj.activo || obj.active || '').toLowerCase();
-                    const active = activeRaw === 'si' || activeRaw === 'sí' || activeRaw === 'true' || activeRaw === '1';
-                    const order = parseInt(obj.orden || obj.order || '999', 10);
-                    if (!active) continue;
+                    const row = rows[i];
+                    const code = row.code;
+                    const name = row.name;
+                    const order = row.order;
                     const key = code.toLowerCase();
-                    const rate = window.GSRateData.parseRate(valueRaw);
+                    const rate = window.GSRateData.parseRate(row.value);
                     result[key] = {
                         country: name.toUpperCase(), code: code, rate: rate,
                         rateFormatted: window.GSRateData.formatShipmentRate(rate) || 'SERVICIO NO DISPONIBLE',

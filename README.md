@@ -5,7 +5,7 @@ dinero por país y tipos de cambio de divisas, permite exportar una tarjeta de t
 incluye dos páginas internas para consultar el sistema de diseño.
 
 Cada página se sirve directamente. `index.html` y `export.html` cargan `agency-config.js` para
-compartir el catálogo de agencias y `shared-data.js` para procesar CSV, escapar HTML y formatear
+compartir el catálogo de agencias y `shared-data.js` para mapear filas CSV, escapar HTML y formatear
 tasas; la presentación de cada página sigue siendo propia.
 El proyecto no tiene proceso de compilación, gestor de paquetes, tests ni pipeline.
 
@@ -23,7 +23,7 @@ Las páginas no están enlazadas entre sí; se accede a cada una por su URL.
 ## Datos y funcionamiento
 
 `index.html` y `export.html` consultan CSV publicados por Web Apps de Google Apps Script, conectados
-a hojas de cálculo. Ambas usan `shared-data.js` para tokenizar CSV, escapar texto dinámico en HTML y formatear tasas de envío. La
+a hojas de cálculo. Ambas usan `shared-data.js` para tokenizar y mapear filas CSV, escapar texto dinámico en HTML y formatear tasas de envío. La
 pantalla principal recibe envíos y divisas y actualiza los datos cada 15 min; su carrusel cambia cada
 10 s. La exportación consume las filas de envíos y genera una imagen mediante `html2canvas`.
 
@@ -59,7 +59,7 @@ screen_rates/
 ├── index.html              Pantalla de cartelería (CSS y JavaScript en línea)
 ├── export.html             Generador de tarjeta PNG
 ├── agency-config.js        Catálogo público de agencias compartido (ES5)
-├── shared-data.js          Parser CSV, escape HTML y formato de tasas compartidos (ES5)
+├── shared-data.js          Parser y mapeo CSV, escape HTML y formato de tasas compartidos (ES5)
 ├── themes.html             Visor de temas
 ├── rules.html              Visor visual y bloque .cursorrules copiable
 ├── RULES.md                Referencia a la versión adoptada de la biblioteca central

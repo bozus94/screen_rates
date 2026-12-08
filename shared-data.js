@@ -59,6 +59,40 @@
         return rows;
     }
 
+    function parseActiveRows(csvText, includeCurrencies) {
+        var rows = parseCSVRows(csvText);
+        var result = { shipments: [], currencies: [], hasActiveColumn: rows.hasActiveColumn };
+        if (!rows.hasActiveColumn) {
+            result.error = "CSV sin columna activo/active";
+            return result;
+        }
+
+        var i;
+        for (i = 0; i < rows.length; i++) {
+            var obj = rows[i];
+            var typeRaw = (obj.tipo || obj.type || "").toLowerCase();
+            var isShipment = typeRaw === "envio" || typeRaw === "envios" || typeRaw === "shipment";
+            var isCurrency = typeRaw === "divisa" || typeRaw === "divisas" || typeRaw === "currency";
+            if (!isShipment && !(includeCurrencies && isCurrency)) continue;
+
+            var activeRaw = (obj.activo || obj.active || "").toLowerCase();
+            var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1";
+            if (!active) continue;
+
+            var order = parseInt(obj.orden || obj.order || "999", 10);
+            if (isNaN(order)) order = 999;
+            var record = {
+                code: (obj.codigo || obj.code || "").toUpperCase(),
+                name: trim(obj.nombre || obj.name || ""),
+                value: trim(obj.valor || obj.value || ""),
+                order: order
+            };
+            if (isShipment) result.shipments.push(record);
+            else result.currencies.push(record);
+        }
+        return result;
+    }
+
     function parseRate(value) {
         var rate = parseFloat(String(value).replace(/,/g, "."));
         return isNaN(rate) ? 0 : rate;
@@ -90,6 +124,7 @@
 
     global.GSRateData = {
         parseCSVRows: parseCSVRows,
+        parseActiveRows: parseActiveRows,
         escapeHTML: escapeHTML,
         parseRate: parseRate,
         formatShipmentRate: formatShipmentRate

@@ -73,9 +73,9 @@ datos; comprueba el resultado en `index.html` y `export.html` al modificarlos.
 ### `shared-data.js` — dependencia común de las páginas de datos
 
 - JavaScript ES5 solamente: `index.html` lo carga antes de su código en línea.
-- Conserva las funciones `GSRateData.parseCSVRows`, `GSRateData.parseRate` y
-  `GSRateData.formatShipmentRate` y `GSRateData.escapeHTML`; `index.html` y `export.html` dependen
-  de este archivo.
+- Conserva las funciones `GSRateData.parseCSVRows`, `GSRateData.parseActiveRows`,
+  `GSRateData.parseRate`, `GSRateData.formatShipmentRate` y `GSRateData.escapeHTML`; `index.html` y
+  `export.html` dependen de este archivo.
 - No traslades aquí transporte de red, acceso a endpoints ni código de interfaz.
 
 ### `agency-config.js` — catálogo compartido de agencias

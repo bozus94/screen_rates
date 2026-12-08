@@ -778,11 +778,6 @@
                 if (str === undefined || str === null) return "";
                 return str.replace(/^\s+|\s+$/g, "");
             }
-            function cleanValue(str) {
-                if (str === undefined || str === null) return "";
-                return trim(str.toString());
-            }
-
             function debugVisibility() {
                 var debugBar = $id("debug-info");
                 if (window.GS_PRODUCTION) if (debugBar) debugBar.style.display = "none";
@@ -1123,30 +1118,29 @@
             }
 
             function parseCSV(csvText) {
-                var rows = window.GSRateData.parseCSVRows(csvText);
+                var parsedRows = window.GSRateData.parseActiveRows(csvText, true);
                 var shipmentsTemp = [];
                 var currenciesTemp = [];
-                if (!rows.hasActiveColumn) {
-                    return { shipments: shipmentsTemp, currencies: currenciesTemp, error: 'CSV sin columna activo/active' };
+                if (parsedRows.error) {
+                    return { shipments: shipmentsTemp, currencies: currenciesTemp, error: parsedRows.error };
                 }
-                for (var i = 0; i < rows.length; i++) {
-                    var obj = rows[i];
-                    var typeRaw = (obj.tipo || obj.type || "").toLowerCase();
-                    var isShipment = typeRaw === "envio" || typeRaw === "envios" || typeRaw === "shipment";
-                    var isCurrency = typeRaw === "divisa" || typeRaw === "divisas" || typeRaw === "currency";
-                    if (!isShipment && !isCurrency) continue;
-                    var code = (obj.codigo || obj.code || "").toUpperCase();
-                    var name = cleanValue(obj.nombre || obj.name || "");
-                    var valueRaw = cleanValue(obj.valor || obj.value || "");
-                    var activeRaw = (obj.activo || obj.active || "").toLowerCase();
-                    var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1";
-                    var order = parseInt(obj.orden || obj.order || "999", 10);
-                    if (isNaN(order)) order = 999;
-                    if (!active) continue;
-                    var formatted = isShipment ? formatShipmentValue(valueRaw, code) : formatCurrencyValue(valueRaw, code);
-                    var record = { code: code, name: name, value: formatted, order: order };
-                    if (isShipment) shipmentsTemp.push(record);
-                    else currenciesTemp.push(record);
+                for (var i = 0; i < parsedRows.shipments.length; i++) {
+                    var shipment = parsedRows.shipments[i];
+                    shipmentsTemp.push({
+                        code: shipment.code,
+                        name: shipment.name,
+                        value: formatShipmentValue(shipment.value, shipment.code),
+                        order: shipment.order
+                    });
+                }
+                for (var j = 0; j < parsedRows.currencies.length; j++) {
+                    var currency = parsedRows.currencies[j];
+                    currenciesTemp.push({
+                        code: currency.code,
+                        name: currency.name,
+                        value: formatCurrencyValue(currency.value, currency.code),
+                        order: currency.order
+                    });
                 }
                 shipmentsTemp.sort(function (a, b) { return a.order - b.order; });
                 currenciesTemp.sort(function (a, b) { return a.order - b.order; });

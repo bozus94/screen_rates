@@ -441,3 +441,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo afecta a `export.html`, herramienta de escritorio; la representación emoji puede variar según la plataforma.
 - **Verificación realizada:** revisión estática de los códigos ISO cubiertos y del fallback; `git diff --check`. No se hizo prueba visual en navegador.
 - **Reversión:** usar `CHG-20261208-P20-001`; retirar `countryFlagEmoji` y `getCountryFlag` de `export.html`, restaurar `const flag = data.code.substring(0, 2);` en `updateSelector`, y restaurar las notas previas de P20 en `AGENTS.md` y `PROJECT_CONTEXT.md`. Eliminar únicamente esta entrada del log.
+
+## CHG-20261208-P2-001 — Compartir el mapeo común de filas CSV
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `shared-data.js`, `index.html`, `export.html`, `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** ambas páginas repetían el reconocimiento de tipos y alias CSV, selección de filas activas y normalización de código, nombre, valor y orden.
+- **Cambio:** `GSRateData.parseActiveRows(csvText, includeCurrencies)` centraliza esa lectura en ES5 y devuelve filas de envíos/divisas en el orden de origen. `index.html` conserva el formateo y ordenación de pantalla; `export.html` conserva su modelo, deduplicación por código y ordenación. El diagnóstico P10 por ausencia de `activo`/`active` y el fallback del exportador se mantienen. No se cambia el contrato CSV ni los endpoints.
+- **Compatibilidad:** `shared-data.js` e `index.html` siguen en ES5; XHR/JSONP y la presentación de ambas páginas permanecen propios.
+- **Verificación realizada:** revisión estática del mapeo, alias, filtros, orden de filas y manejos P10; `git diff --check`. No se hizo prueba de carga en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P2-001`; retirar `parseActiveRows` de `shared-data.js` y de su exportación; restaurar los bucles anteriores de `parseCSV` en `index.html` y `export.html`, incluida la función `cleanValue` de `index.html`; restaurar las descripciones anteriores de P2 y del mapeo en `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`; eliminar únicamente esta entrada del log.

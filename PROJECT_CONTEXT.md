@@ -64,9 +64,9 @@ los estados vacíos cuando falta esa cabecera (P10 resuelto). `index.html` admit
 **El contrato CSV y los endpoints tienen consumidores fuera del repositorio.** No los cambies sin
 autorización explícita; las restricciones de trabajo están en `AGENTS.md`.
 
-`shared-data.js` contiene el tokenizador común `parseCSVRows`, el escape HTML `escapeHTML`, la
-conversión `parseRate` y el formateador de tasas `formatShipmentRate`. Cada página conserva su mapeo
-de filas y su presentación.
+`shared-data.js` contiene el tokenizador `parseCSVRows`, el mapeo común de filas activas
+`parseActiveRows`, el escape HTML `escapeHTML`, la conversión `parseRate` y el formateador de tasas
+`formatShipmentRate`. Cada página convierte esos registros al formato y la presentación que necesita.
 
 ## 3. `index.html` — pantalla de cartelería
 
@@ -92,10 +92,10 @@ Todo el código está dentro de un único IIFE y se agrupa en bloques funcionale
 | Área | Funciones o responsabilidades |
 | --- | --- |
 | Arranque y dispositivo | Detección del modelo, `window.onerror`, `init` y `DOMContentLoaded`; inicia reloj, agencia y carga. |
-| Utilidades y formato | `$id`, `trim`, `cleanValue`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
+| Utilidades y formato | `$id`, `trim`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
 | Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
 | Renderizado | Precarga y caché de banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
-| Datos | Mapeo de filas mediante `GSRateData.parseCSVRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
+| Datos | Mapeo de filas mediante `GSRateData.parseActiveRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
 | Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
 | Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
 
@@ -167,7 +167,9 @@ El flujo es: solicitud XHR al endpoint por defecto → `parseCSV` (solo envíos)
 `codigo.toLowerCase()` → opciones del selector → tarjeta → `html2canvas` a escala 2.5 → descarga con
 nombre `G&SENVIOS_<clave>_<fecha>.png`.
 
-- Cada registro se representa como `{ country, code, rate, rateFormatted, visual, enabled, order }`.
+- `GSRateData.parseActiveRows(csvText, false)` comparte la selección de envíos activos y la normalización
+  de columnas CSV; la página conserva la conversión al objeto `{ country, code, rate, rateFormatted,
+  visual, enabled, order }`.
 - El selector muestra una bandera emoji según el prefijo ISO de dos letras del código; si no hay
   correspondencia, conserva el código como alternativa. La apariencia del emoji depende del sistema.
 - `GSRateData.parseRate` y `GSRateData.formatShipmentRate` de `shared-data.js` procesan y formatean
@@ -220,9 +222,9 @@ heredados de `rules.html` (P3).
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
 usan emojis de bandera escritos en el HTML.
 
-Las páginas de datos comparten el catálogo de agencias en `agency-config.js` y las utilidades de CSV,
-escape HTML y formato de tasas en `shared-data.js`; el mapeo de filas permanece por página (P2,
-parcialmente resuelto). `wrangler.jsonc` publica la carpeta completa, incluidas las páginas internas.
+Las páginas de datos comparten el catálogo de agencias en `agency-config.js` y el parseo, mapeo común
+de filas, escape HTML y formato de tasas en `shared-data.js`. Cada página conserva su conversión al
+modelo visual propio. `wrangler.jsonc` publica la carpeta completa, incluidas las páginas internas.
 
 ## 8. Convenciones observadas en el código
 
@@ -251,8 +253,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 - **P1 — HTML monolítico:** CSS y JavaScript de interfaz siguen en línea en `index.html` (aprox. 600
   líneas CSS y 675 líneas JS). `shared-data.js` contiene utilidades de datos y escape HTML; no hay
   hoja de estilos común.
-- **P2 — Duplicación parcial de datos:** las páginas comparten las agencias en `agency-config.js` y
-  las utilidades de CSV en `shared-data.js`; el mapeo de filas y la selección de datos siguen propios.
+- **P2 — Resuelto:** las páginas comparten el catálogo de agencias en `agency-config.js` y la selección,
+  normalización y orden original de filas CSV activas en `GSRateData.parseActiveRows`. Cada página
+  mantiene únicamente la conversión al modelo que presenta.
 - **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
   prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
   de marca vigente.
@@ -311,6 +314,6 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 ### Relaciones entre problemas
 
-La duplicación parcial de P2 aún afecta la configuración de endpoints y el mapeo de filas; P7 quedó
-resuelto al compartir el formateo de tasas. P3 describe diferencias entre ejemplos heredados y el
-código actual. P17 dificulta la reutilización de la pantalla en otros formatos.
+P2 y P7 quedaron resueltos mediante la configuración de agencias y utilidades de datos compartidas.
+P3 describe diferencias entre ejemplos heredados y el código actual. P17 dificulta la reutilización de
+la pantalla en otros formatos.
