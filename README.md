@@ -4,8 +4,9 @@ Sitio estático para las pantallas de cartelería digital de G&S Envíos. Muestr
 dinero por país y tipos de cambio de divisas, permite exportar una tarjeta de tasa como imagen e
 incluye dos páginas internas para consultar el sistema de diseño.
 
-Cada página es autocontenida y se sirve directamente. El proyecto no tiene proceso de compilación,
-gestor de paquetes, tests ni pipeline.
+Cada página se sirve directamente. `index.html` y `export.html` cargan `shared-data.js` para
+compartir el parseo CSV y el formato de tasas; la presentación de cada página sigue siendo propia.
+El proyecto no tiene proceso de compilación, gestor de paquetes, tests ni pipeline.
 
 ## Páginas
 
@@ -21,9 +22,9 @@ Las páginas no están enlazadas entre sí; se accede a cada una por su URL.
 ## Datos y funcionamiento
 
 `index.html` y `export.html` consultan CSV publicados por Web Apps de Google Apps Script, conectados
-a hojas de cálculo. La pantalla principal recibe envíos y divisas y actualiza los datos cada 30 s; su
-carrusel cambia cada 10 s. La exportación consume las filas de envíos y genera una imagen mediante
-`html2canvas`.
+a hojas de cálculo. Ambas usan `shared-data.js` para tokenizar CSV y formatear tasas de envío. La
+pantalla principal recibe envíos y divisas y actualiza los datos cada 30 s; su carrusel cambia cada
+10 s. La exportación consume las filas de envíos y genera una imagen mediante `html2canvas`.
 
 La pantalla Tizen usa JavaScript ES5, XMLHttpRequest y JSONP para el modelo `s4-tizen24`. Las otras
 páginas pueden usar JavaScript y CSS modernos. La estructura del CSV y los detalles de actualización
@@ -56,18 +57,21 @@ comandos ni scripts de despliegue.
 screen_rates/
 ├── index.html              Pantalla de cartelería (CSS y JavaScript en línea)
 ├── export.html             Generador de tarjeta PNG
+├── shared-data.js          Parser CSV y formato de tasas compartidos (ES5)
 ├── themes.html             Visor de temas
 ├── rules.html              Visor visual y bloque .cursorrules copiable
 ├── RULES.md                Referencia a la versión adoptada de la biblioteca central
 ├── theme.md                Tema elegido para esta pantalla
 ├── PROJECT_CONTEXT.md      Funcionamiento, datos, assets y problemas conocidos
 ├── AGENTS.md               Instrucciones de trabajo para agentes
+├── log-changes.md          Registro de cambios con códigos de reversión
 ├── wrangler.jsonc          Configuración de assets para Cloudflare
 ├── .gitignore
 ├── .vscode/
 │   └── settings.json       Puerto de Live Server: 5504
 └── assets/
-    ├── logo/               Logotipos SVG
+    ├── logo/
+    │   └── logo.svg        Logotipo usado por index.html
     ├── flags/              Banderas SVG usadas por index.html
     └── visuals/            Imágenes PNG usadas por export.html
 ```
@@ -75,8 +79,8 @@ screen_rates/
 ## Tecnologías
 
 - HTML5, CSS3 y JavaScript sin frameworks.
-- JavaScript ES5 en `index.html` para compatibilidad con Tizen; ES6+ en las herramientas internas y
-  el exportador.
+- JavaScript ES5 en `index.html` y `shared-data.js` para compatibilidad con Tizen; ES6+ en las
+  herramientas internas y el exportador.
 - Google Apps Script como origen de los CSV.
 - Google Fonts (Montserrat y Poppins) y `html2canvas` 1.4.1 cargados desde CDN.
 - Cloudflare Workers con assets estáticos, descrito en `wrangler.jsonc`.
@@ -92,4 +96,4 @@ No hay `package.json`, gestor de paquetes, dependencias locales ni pipeline.
 - [`theme.md`](theme.md): decisión de tema local para `index.html`.
 - [`rules.html`](rules.html) y [`themes.html`](themes.html): visores de apoyo; consulta la biblioteca
   central para las reglas normativas de marca y temas.
-- [Biblioteca central G&SENVIOS](https://github.com/bozus94/gsenvios-brand/tree/60b2fab9b453b00b05305be717fa7b807a9241ee): identidad, temas y criterios web compartidos.
+- [Biblioteca central G&SENVIOS](https://github.com/bozus94/gsenvios-brand/tree/accdbe3e3cbfc9cfdb99978674ad474c781f7a3c): identidad, temas y criterios web compartidos.

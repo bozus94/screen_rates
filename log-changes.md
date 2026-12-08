@@ -54,6 +54,248 @@ const formatRateValue = (rate, code) => {
 - **Archivos de implementación:** `index.html`, `export.html`
 - **Registro:** esta entrada en `log-changes.md`.
 - **Motivo:** el CSV proporciona dos decimales para las tasas de Nicaragua y Ecuador; forzar cuatro añade `00` y hace que el texto se superponga en la tarjeta PNG.
-- **Cambio:** `NI` y `EC` se formatean con dos decimales en ambas páginas; las demás reglas de `CHG-20261208-P7-001` siguen vigentes.
+- **Cambio:** `NI` y `EC` se formatean con dos decimales en ambas páginas. Esta regla quedó sustituida para todos los países por `CHG-20261208-P7-003`.
 - **Compatibilidad:** `index.html` continúa usando sintaxis ES5.
 - **Reversión:** usar `CHG-20261208-P7-002` y cambiar `formatNumber(num, 2)` a `formatNumber(num, 4)` en la rama `NI`/`EC` de `formatShipmentValue`; en `formatRateValue`, cambiar `formatNumber(rate, 2)` a `formatNumber(rate, 4)`.
+
+## CHG-20261208-P7-003 — Dos decimales para todas las tasas
+
+- **Fecha:** 2026-12-08
+- **Archivos de implementación:** `index.html`, `export.html`
+- **Registro:** esta entrada en `log-changes.md`.
+- **Motivo:** dejar las tasas con dos decimales, incluido `PE`, sin añadir ceros extra a `NI`/`EC`. La excepción por magnitud se restableció mediante `CHG-20261208-P7-004`.
+- **Cambio adicional:** restaurar el agrupamiento de miles cada tres dígitos (`1.234,56`) en `export.html` según formato es-ES.
+- **Estado:** la función compartida quedó en `shared-data.js` mediante `CHG-20261208-DATA-001`.
+- **Reversión:** sustituir los formateadores de tasas por los bloques previos y volver a `count % 2` en el formateador numérico de exportación, como se indica abajo.
+
+### Restauración de `index.html`
+
+```javascript
+function formatShipmentValue(value, code) {
+    if (!value || value === "") return "No disponible";
+    var num = parseFloat(value.toString().replace(/,/g, "."));
+    if (isNaN(num) || num === 0) return "No disponible";
+    if (code === "NI" || code === "EC") return formatNumber(num, 2);
+    var noDecimals = ["COP", "PYG", "KRW", "JPY", "HUF", "VND", "CLP", "IQD"];
+    var i;
+    for (i = 0; i < noDecimals.length; i++) {
+        if (noDecimals[i] === code) return formatNumber(num, 0);
+    }
+    if (num >= 1000) return formatNumber(num, 0);
+    return formatNumber(num, 2);
+}
+```
+
+### Restauración de `export.html`
+
+```javascript
+if (count > 0 && count % 3 === 0) result = '.' + result;
+```
+
+Cambiar la condición anterior por `count % 2` y restaurar el formateador:
+
+```javascript
+const formatRateValue = (rate, code) => {
+    if (!rate || rate === 0) return 'SERVICIO NO DISPONIBLE';
+    if (code === 'NI' || code === 'EC') return formatNumber(rate, 2);
+    const noDecimals = ['COP', 'PYG', 'KRW', 'JPY', 'HUF', 'VND', 'CLP', 'IQD'];
+    if (noDecimals.includes(code)) return formatNumber(rate, 0);
+    if (rate >= 1000) return formatNumber(rate, 0);
+    const decimals = 2;
+    return formatNumber(rate, decimals);
+};
+```
+
+## CHG-20261208-DATA-001 — Compartir parseo CSV y formato de tasas
+
+- **Fecha:** 2026-12-08
+- **Archivos de implementación:** `shared-data.js`, `index.html`, `export.html`
+- **Registro:** esta entrada en `log-changes.md`.
+- **Motivo:** mantener en una sola fuente el tokenizador CSV, la conversión numérica de tasas y su formato es-ES de dos decimales, mientras cada página conserva su propio transporte y presentación.
+- **Compatibilidad:** `shared-data.js` usa JavaScript ES5 y se carga como script clásico antes del código de cada página. `index.html` conserva XHR y JSONP; no usa módulos ni sintaxis moderna.
+- **Riesgo:** ambas páginas requieren que `shared-data.js` se descargue correctamente desde el mismo origen; añade una solicitud estática.
+- **Verificación realizada:** revisión estática de las llamadas y condiciones; no se ejecutó prueba en navegador ni en Tizen.
+- **Reversión:** usar `CHG-20261208-DATA-001`, quitar la etiqueta `<script src="shared-data.js"></script>` en ambas páginas, restaurar los formateadores locales y volver a incluir los tokenizadores de cada `parseCSV`.
+
+### Formateadores locales previos a la extracción
+
+En `index.html`, reemplazar el cuerpo de `formatShipmentValue` por:
+
+```javascript
+function formatShipmentValue(value, code) {
+    if (!value || value === "") return "No disponible";
+    var num = parseFloat(value.toString().replace(/,/g, "."));
+    if (isNaN(num) || num === 0) return "No disponible";
+    return formatNumber(num, 2);
+}
+```
+
+En `export.html`, volver a insertar el `formatNumber` local que usa agrupamiento `count % 3` y:
+
+```javascript
+const formatNumber = (num, decimals = 2) => {
+    const mult = Math.pow(10, decimals);
+    const rounded = Math.round(num * mult) / mult;
+    const str = rounded.toFixed(decimals);
+    const parts = str.split('.');
+    const intPart = parts[0]; const decPart = parts[1] || '';
+    let result = '', count = 0;
+    for (let i = intPart.length - 1; i >= 0; i--) {
+        if (count > 0 && count % 3 === 0) result = '.' + result;
+        result = intPart[i] + result; count++;
+    }
+    if (decimals > 0 && decPart) result += ',' + decPart;
+    return result;
+};
+
+const formatRateValue = (rate, code) => {
+    if (!rate || rate === 0) return 'SERVICIO NO DISPONIBLE';
+    return formatNumber(rate, 2);
+};
+```
+
+Luego cambiar la llamada compartida `GSRateData.formatShipmentRate(rate) || 'SERVICIO NO DISPONIBLE'` por `formatRateValue(rate, code)`.
+
+### Restauración de los tokenizadores
+
+Reemplazar `parseCSV` en `index.html` por:
+
+```javascript
+function parseCSV(csvText) {
+    var lines = csvText.replace(/\r/g, "").split("\n");
+    if (lines.length < 2) return { shipments: [], currencies: [] };
+    var rawHeaders = lines[0].split(",");
+    var headers = [];
+    for (var h = 0; h < rawHeaders.length; h++) {
+        headers.push(trim(rawHeaders[h]).toLowerCase());
+    }
+    var shipmentsTemp = [];
+    var currenciesTemp = [];
+    for (var i = 1; i < lines.length; i++) {
+        var line = trim(lines[i]);
+        if (!line) continue;
+        var values = [];
+        var inQuote = false;
+        var current = "";
+        for (var c = 0; c < line.length; c++) {
+            var chr = line.charAt(c);
+            if (chr === '"') inQuote = !inQuote;
+            else if (chr === "," && !inQuote) { values.push(trim(current)); current = ""; }
+            else current += chr;
+        }
+        values.push(trim(current));
+        var obj = {};
+        for (var j = 0; j < headers.length; j++) obj[headers[j]] = values[j] || "";
+        var typeRaw = (obj.tipo || obj.type || "").toLowerCase();
+        var isShipment = typeRaw === "envio" || typeRaw === "envios" || typeRaw === "shipment";
+        var isCurrency = typeRaw === "divisa" || typeRaw === "divisas" || typeRaw === "currency";
+        if (!isShipment && !isCurrency) continue;
+        var code = (obj.codigo || obj.code || "").toUpperCase();
+        var name = cleanValue(obj.nombre || obj.name || "");
+        var valueRaw = cleanValue(obj.valor || obj.value || "");
+        var activeRaw = (obj.activo || obj.active || "").toLowerCase();
+        var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1";
+        var order = parseInt(obj.orden || obj.order || "999", 10);
+        if (isNaN(order)) order = 999;
+        if (!active) continue;
+        var formatted = isShipment ? formatShipmentValue(valueRaw, code) : formatCurrencyValue(valueRaw, code);
+        var record = { code: code, name: name, value: formatted, order: order };
+        if (isShipment) shipmentsTemp.push(record);
+        else currenciesTemp.push(record);
+    }
+    shipmentsTemp.sort(function (a, b) { return a.order - b.order; });
+    currenciesTemp.sort(function (a, b) { return a.order - b.order; });
+    return { shipments: shipmentsTemp, currencies: currenciesTemp };
+}
+```
+
+Reemplazar `parseCSV` en `export.html` por:
+
+```javascript
+const parseCSV = (csvText) => {
+    const lines = csvText.replace(/\r/g, '').split('\n');
+    if (lines.length < 2) return {};
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const result = {};
+    for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const values = [];
+        let inQuote = false, current = '';
+        for (let c = 0; c < line.length; c++) {
+            const chr = line[c];
+            if (chr === '"') inQuote = !inQuote;
+            else if (chr === ',' && !inQuote) { values.push(current.trim()); current = ''; }
+            else current += chr;
+        }
+        values.push(current.trim());
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = values[idx] || ''; });
+        const typeRaw = (obj.tipo || obj.type || '').toLowerCase();
+        const isShipment = typeRaw === 'envio' || typeRaw === 'envios' || typeRaw === 'shipment';
+        if (!isShipment) continue;
+        const code = (obj.codigo || obj.code || '').toUpperCase();
+        const name = obj.nombre || obj.name || '';
+        const valueRaw = obj.valor || obj.value || '';
+        const activeRaw = (obj.activo || obj.active || '').toLowerCase();
+        const active = activeRaw === 'si' || activeRaw === 'sí' || activeRaw === 'true' || activeRaw === '1';
+        const order = parseInt(obj.orden || obj.order || '999', 10);
+        if (!active) continue;
+        const key = code.toLowerCase();
+        const rate = parseFloat(valueRaw.replace(/,/g, '.')) || 0;
+        result[key] = {
+            country: name.toUpperCase(), code: code, rate: rate,
+            rateFormatted: formatRateValue(rate, code),
+            visual: 'assets/visuals/' + key + '.png',
+            enabled: rate > 0, order: order || 999
+        };
+    }
+    const sorted = {};
+    Object.keys(result)
+        .sort((a, b) => (result[a].order || 999) - (result[b].order || 999))
+        .forEach(key => { sorted[key] = result[key]; });
+    return sorted;
+};
+```
+
+Después de restaurar, quitar las etiquetas compartidas de ambas páginas y eliminar `shared-data.js`.
+
+## CHG-20261208-P7-004 — Omitir decimales en tasas desde 1000
+
+- **Fecha:** 2026-12-08
+- **Archivos de implementación:** `shared-data.js`
+- **Registro:** esta entrada en `log-changes.md`.
+- **Motivo:** las tasas de 1000 o más deben mostrarse sin decimales, tanto en la pantalla como en la tarjeta exportada.
+- **Regla vigente:** valores válidos menores de 1000 se muestran con dos decimales; valores desde 1000, sin decimales. Cero o valor inválido conserva el mensaje propio de cada página.
+- **Reversión:** usar `CHG-20261208-P7-004` y restaurar el bloque anterior:
+
+```javascript
+function formatShipmentRate(rate) {
+    if (!rate || rate === 0 || isNaN(rate)) return null;
+    return formatNumber(rate, 2);
+}
+```
+
+## CHG-20261208-BRAND-001 — Registrar sustitución manual del logo en la pantalla
+
+- **Fecha:** 2026-12-08
+- **Cambio detectado:** se añadió `assets/logo/logo.svg`, se actualizaron sus dimensiones/referencia en `index.html` y se retiraron `assets/logo/logo_claro.svg` y `assets/logo/logo_oscuro.svg`.
+- **Registro:** esta entrada en `log-changes.md`; el cambio de implementación lo hizo el usuario.
+- **Observación de marca:** el SVG contiene `#0066A2` y `#FF8715`, distintos de los colores oficiales `#0167A2` y `#F27D16`.
+- **Reversión:** usar `CHG-20261208-BRAND-001`; cambiar en `index.html` `src="assets/logo/logo.svg"` a `src="assets/logo/logo_claro.svg"`, restaurar los dos SVG retirados desde Git y quitar `assets/logo/logo.svg`. Revertir por separado la altura y el margen CSS si también se desea deshacer el ajuste visual.
+
+## CHG-20261208-BRAND-002 — Adoptar la revisión central con el logo maestro
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `RULES.md`, `README.md` y esta entrada en `log-changes.md`.
+- **Motivo:** enlazar el proyecto a la revisión fusionada que contiene el SVG maestro y documenta sus colores de uso exclusivo.
+- **Revisión adoptada:** `accdbe3e3cbfc9cfdb99978674ad474c781f7a3c`.
+- **Reversión:** usar `CHG-20261208-BRAND-002`; reemplazar la revisión `accdbe3e3cbfc9cfdb99978674ad474c781f7a3c` por `60b2fab9b453b00b05305be717fa7b807a9241ee` en `RULES.md` y `README.md`.
+
+## CHG-20261208-DOCS-001 — Alinear documentación con la arquitectura actual
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `README.md`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** documentar el helper compartido, el formato vigente de tasas, el logo local y el alcance parcial de P2; marcar P4 y P7 resueltos.
+- **Cambio:** `shared-data.js` queda descrito como dependencia ES5 de `index.html` y `export.html`; las reglas de transporte y presentación siguen siendo propias de cada página. Se añade a `AGENTS.md` la obligación de registrar cada cambio con código y pasos de reversión.
+- **Reversión:** usar `CHG-20261208-DOCS-001`. En `README.md`, `AGENTS.md` y `PROJECT_CONTEXT.md`, restaurar únicamente los párrafos y entradas de árbol/lista sustituidos por este cambio, usando la versión anterior de cada bloque en el historial Git; conservar los pines de biblioteca y demás cambios ajenos a este código. Eliminar únicamente esta entrada para deshacer el registro.

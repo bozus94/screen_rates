@@ -7,9 +7,9 @@ de datos, el comportamiento de cada página, los assets y los problemas conocido
 P1-P21 permiten referirse a esos problemas sin depender de números de línea, que pueden cambiar.
 
 ## 1. Resumen del sistema
-
-El proyecto contiene cuatro páginas estáticas e independientes, sin módulos compartidos ni estado
-persistente:
+El proyecto contiene cuatro páginas estáticas que se sirven directamente. `index.html` y
+`export.html` comparten `shared-data.js` para procesar CSV y formatear tasas; no comparten estado en
+tiempo de ejecución ni interfaz:
 
 | Página | Función | Datos |
 | --- | --- | --- |
@@ -19,14 +19,15 @@ persistente:
 | `rules.html` | Documentación de reglas de diseño y compatibilidad. | Contenido estático. |
 
 Las dos páginas de datos consultan una hoja de cálculo publicada mediante Google Apps Script. Cada
-carga guarda los datos solo en memoria y actualiza la interfaz; no hay una capa de estado compartida.
+carga guarda los datos solo en memoria y actualiza su propia interfaz; no hay una capa de estado
+compartida.
 
 ```text
 Google Sheet → Apps Script /exec (por agencia) → CSV
-                                                  ├─ index.html: XHR o JSONP → parseo → envíos y divisas
+                                                  ├─ index.html: XHR o JSONP → shared-data.js → envíos y divisas
                                                   │  → rejilla + carrusel (10 s), refresco (30 s)
                                                   │  → reintento tras error (60 s)
-                                                  └─ export.html: XHR → parseo de envíos
+                                                  └─ export.html: XHR → shared-data.js → parseo de envíos
                                                      → tarjeta → html2canvas → PNG
 ```
 
@@ -62,6 +63,9 @@ verdadero o cuyo `tipo` no se reconozca. Si falta la columna `activo`, no se mue
 **El contrato CSV y los endpoints tienen consumidores fuera del repositorio.** No los cambies sin
 autorización explícita; las restricciones de trabajo están en `AGENTS.md`.
 
+`shared-data.js` contiene el tokenizador común `parseCSVRows`, la conversión `parseRate` y el
+formateador de tasas `formatShipmentRate`. Cada página conserva su mapeo de filas y su presentación.
+
 ## 3. `index.html` — pantalla de cartelería
 
 ### 3.1 Presentación
@@ -89,7 +93,7 @@ Todo el código está dentro de un único IIFE y se agrupa en bloques funcionale
 | Utilidades y formato | `$id`, `trim`, `cleanValue`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
 | Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
 | Renderizado | Banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
-| Datos | `parseCSV`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
+| Datos | Mapeo de filas mediante `GSRateData.parseCSVRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
 | Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
 | Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
 
@@ -137,13 +141,13 @@ La detección usa `navigator.userAgent`: `Maple2012` → `s2-maple`; `Tizen 2.4`
 
 `formatNumber` redondea y usa separadores es-ES (`.` miles, `,` decimales).
 
-- `formatShipmentValue`: vacío o `0` → `No disponible`; `NI` y `EC` → cuatro decimales; valores
-  `≥ 1000` → cero decimales; resto → dos decimales.
+- `formatShipmentValue` delega en `GSRateData.parseRate` y `GSRateData.formatShipmentRate` de
+  `shared-data.js`: valores válidos menores de 1000 → dos decimales; valores `≥ 1000` → cero.
+  Vacío, inválido o cero se muestra como `No disponible`.
 - `formatCurrencyValue`: vacío o `0` → `No disponible`; si el valor ya contiene el código, lo deja
   tal cual; si no, aplica cuatro decimales y añade el código.
 - Una tarjeta con `No disponible` recibe la clase `disabled`, que reduce tamaño de tipografía y color.
-- `export.html` utiliza una regla de formato distinta para las tasas (P7); al cambiar reglas,
-  revisar ambas páginas.
+- `export.html` consume la misma regla compartida; la divergencia anterior quedó resuelta en P7.
 
 `getAgencyFromURL` procesa manualmente `?agency=` y devuelve `default` si la clave no existe en
 `agencyList`. `setAgencyName` escribe el nombre y `getCsvUrl` obtiene el endpoint. La agencia
@@ -156,9 +160,9 @@ El flujo es: solicitud XHR al endpoint por defecto → `parseCSV` (solo envíos)
 nombre `G&SENVIOS_<clave>_<fecha>.png`.
 
 - Cada registro se representa como `{ country, code, rate, rateFormatted, visual, enabled, order }`.
-- `formatRateValue` determina decimales usando una lista de códigos (`COP`, `PYG`, `KRW`, `JPY`,
-  `HUF`, `VND`, `CLP`, `IQD`), la magnitud (`≥ 1000` → cero decimales) y el valor pequeño (`< 10` →
-  tres decimales). `rate = 0` se muestra como `SERVICIO NO DISPONIBLE`.
+- `GSRateData.parseRate` y `GSRateData.formatShipmentRate` de `shared-data.js` procesan y formatean
+  las tasas igual que en `index.html`: menores de 1000 con dos decimales y desde 1000 sin decimales.
+  `rate = 0` se muestra como `SERVICIO NO DISPONIBLE`.
 - La imagen se busca en `assets/visuals/<codigo>.png`; si falta, aparece el `alt`.
 - `?pais=<clave>` preselecciona el país; cambiar el selector actualiza la URL con `history.pushState`.
 - Si la descarga falla se usa `getFallbackData()` con cinco países y tasas fijas. Sus claves y rutas
@@ -197,22 +201,23 @@ heredados de `rules.html` (P3).
 
 | Asset | Uso |
 | --- | --- |
-| `assets/logo/logo_claro.svg` | `index.html`, elemento `<img>` con fallback de texto. |
-| `assets/logo/logo_oscuro.svg` | No tiene referencias conocidas. No eliminarlo por esa razón. |
+| `assets/logo/logo.svg` | `index.html`, elemento `<img>` con fallback de texto. |
 | `assets/flags/*.svg` | `index.html`; se referencian dinámicamente desde `flagMap`, se sondean con `Image()` y se aplican como `background-image`. Hay 22 banderas. |
 | `assets/visuals/*.png` | `export.html`; construye la ruta desde el código del país. Hay siete imágenes. |
 
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
 usan emojis de bandera escritos en el HTML.
 
-Las dos páginas de datos duplican endpoint, parser y formateo; no importan código una de otra (P2).
-Las once URLs de Apps Script están embebidas en `index.html` (P19). `wrangler.jsonc` publica la
-carpeta completa, incluidas las páginas internas.
+Las páginas de datos aún tienen configuración de endpoint y mapeo de filas por separado; comparten
+tokenizador CSV y formato de tasas en `shared-data.js` (P2, parcialmente resuelto). Las once URLs de
+Apps Script están embebidas en `index.html` (P19). `wrangler.jsonc` publica la carpeta completa,
+incluidas las páginas internas.
 
 ## 8. Convenciones observadas en el código
 
 - Interfaz y comentarios en español; banners con `/* ========== SECCIÓN ========== */`.
 - `index.html` usa deliberadamente ES5, XHR, prefijos `-webkit-` y `zoom: 1`.
+- `shared-data.js` usa ES5 porque lo consume `index.html` en Tizen.
 - `export.html`, `themes.html` y `rules.html` usan ES6+; `export.html` también usa `async/await` y
   `URLSearchParams`.
 - Las clases usan estilo BEM sin prefijo (`block__element`, `block--modifier`) y utilidades como
@@ -232,16 +237,17 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 ### Arquitectura y mantenimiento
 
-- **P1 — HTML monolítico:** CSS y JavaScript están en línea en `index.html` (aprox. 600 líneas CSS y
-  675 líneas JS). No hay `common.css` ni `common.js`, aunque `rules.html` los menciona como estructura
-  de referencia. Los cambios de paleta se replican en varias páginas.
-- **P2 — Lógica de datos duplicada:** endpoints, `parseCSV` y formateadores se repiten en
-  `index.html` y `export.html`, con diferencias de comportamiento.
+- **P1 — HTML monolítico:** CSS y JavaScript de interfaz siguen en línea en `index.html` (aprox. 600
+  líneas CSS y 675 líneas JS). `shared-data.js` contiene únicamente el parseo CSV común y el formato
+  de tasas; no hay hoja de estilos común.
+- **P2 — Duplicación parcial de datos:** endpoints y mapeo de filas siguen definidos por página;
+  tokenización CSV, conversión y formato de tasas se comparten en `shared-data.js`.
 - **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
   prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
   de marca vigente.
-- **P4 — Assets incompletos o sin referencia:** `logo_oscuro.svg` no se usa; hay 22 banderas SVG y
-  siete imágenes PNG exportables.
+- **P4 — Resuelto: referencia de logotipo local:** `index.html` usa `assets/logo/logo.svg`; las
+  versiones `logo_claro.svg` y `logo_oscuro.svg` fueron retiradas. Se conservan 22 banderas SVG y
+  las siete imágenes PNG exportables.
 - **P5 — Sin controles de operación:** no hay `package.json`, tests ni CI. El proyecto sí tiene
   repositorio Git y remoto `origin` en GitHub. `wrangler.jsonc` publica `.` completo, incluidas las
   páginas internas.
@@ -252,9 +258,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   `republicaDominicana`) y rutas como `assets/visuals/honduras.png`, aunque los datos reales usan
   claves por código (`hn`, `co`, …) y las imágenes siguen el mismo código (`hn.png`). Además,
   `?pais=honduras` deja de funcionar al cargar datos reales.
-- **P7 — Formato de tasa distinto entre páginas:** `index.html` aplica cuatro decimales a `NI`/`EC`
-  y otros umbrales; `export.html` usa otra lista de códigos y otros umbrales. Una tasa puede verse
-  distinta según la página.
+- **P7 — Resuelto:** ambas páginas usan `GSRateData.formatShipmentRate`; las tasas menores de 1000
+  llevan dos decimales y las tasas desde 1000 no llevan decimales.
 - **P8 — Refresco silencioso puede desalinear tarjetas:** actualiza valores por índice sin repintar
   nombres y banderas. Si se añaden, quitan o reordenan países, puede asociar el valor al país
   incorrecto. En divisas solo se repinta la página actual (página 0 al reiniciar).
@@ -296,6 +301,6 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 
 ### Relaciones entre problemas
 
-P2 contribuye a P6 y P7 por duplicación de reglas. P3 y P4 muestran diferencias entre el sistema de
-diseño documentado y los recursos/código existentes. P16 y P17 dificultan la reutilización de la
-pantalla en otros formatos.
+La duplicación parcial de P2 aún afecta la configuración de endpoints y el mapeo de filas; P7 quedó
+resuelto al compartir el formateo de tasas. P3 describe diferencias entre ejemplos heredados y el
+código actual. P16 y P17 dificultan la reutilización de la pantalla en otros formatos.

@@ -107,10 +107,10 @@
         }
 
         .logo {
-            height: 40px;
+            height: 60px;
             width: auto;
             float: left;
-            margin-top: 6px;
+            /* margin-top: px; */
             margin-right: 14px;
             display: block;
         }
@@ -625,7 +625,7 @@
     <div class="main-layout">
         <div class="header cf">
             <div class="header-left">
-                <img id="main-logo" src="assets/logo/logo_claro.svg" class="logo" alt="G&amp;SENVIOS" />
+                <img id="main-logo" src="assets/logo/logo.svg" class="logo" alt="G&amp;SENVIOS" />
                 <div id="logo-fallback" class="logo-fallback">G&amp;SENVIOS</div>
             </div>
             <div id="agency-name" class="header-center">OFICINA PRINCIPAL</div>
@@ -676,6 +676,7 @@
         </div>
     </footer>
 
+    <script src="shared-data.js"></script>
     <script>
         /* ========== DETECCIÓN DE MODELO ========== */
         (function () {
@@ -938,17 +939,7 @@
             }
 
             function formatShipmentValue(value, code) {
-                if (!value || value === "") return "No disponible";
-                var num = parseFloat(value.toString().replace(/,/g, "."));
-                if (isNaN(num) || num === 0) return "No disponible";
-                if (code === "NI" || code === "EC") return formatNumber(num, 2);
-                var noDecimals = ["COP", "PYG", "KRW", "JPY", "HUF", "VND", "CLP", "IQD"];
-                var i;
-                for (i = 0; i < noDecimals.length; i++) {
-                    if (noDecimals[i] === code) return formatNumber(num, 0);
-                }
-                if (num >= 1000) return formatNumber(num, 0);
-                return formatNumber(num, 2);
+                return window.GSRateData.formatShipmentRate(window.GSRateData.parseRate(value)) || "No disponible";
             }
 
             function formatCurrencyValue(value, code) {
@@ -1080,32 +1071,11 @@
             }
 
             function parseCSV(csvText) {
-                var lines = csvText.replace(/\r/g, "").split("\n");
-                if (lines.length < 2) return { shipments: [], currencies: [] };
-                var rawHeaders = lines[0].split(",");
-                var headers = [];
-                for (var h = 0; h < rawHeaders.length; h++) {
-                    headers.push(trim(rawHeaders[h]).toLowerCase());
-                }
+                var rows = window.GSRateData.parseCSVRows(csvText);
                 var shipmentsTemp = [];
                 var currenciesTemp = [];
-                for (var i = 1; i < lines.length; i++) {
-                    var line = trim(lines[i]);
-                    if (!line) continue;
-                    var values = [];
-                    var inQuote = false;
-                    var current = "";
-                    for (var c = 0; c < line.length; c++) {
-                        var chr = line.charAt(c);
-                        if (chr === '"') { inQuote = !inQuote; }
-                        else if (chr === "," && !inQuote) { values.push(trim(current)); current = ""; }
-                        else { current += chr; }
-                    }
-                    values.push(trim(current));
-                    var obj = {};
-                    for (var j = 0; j < headers.length; j++) {
-                        obj[headers[j]] = values[j] || "";
-                    }
+                for (var i = 0; i < rows.length; i++) {
+                    var obj = rows[i];
                     var typeRaw = (obj.tipo || obj.type || "").toLowerCase();
                     var isShipment = typeRaw === "envio" || typeRaw === "envios" || typeRaw === "shipment";
                     var isCurrency = typeRaw === "divisa" || typeRaw === "divisas" || typeRaw === "currency";

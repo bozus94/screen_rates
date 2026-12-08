@@ -129,6 +129,7 @@
         <button id="download-btn" class="btn-download">📸 Exportar como imagen</button>
     </div>
 
+    <script src="shared-data.js"></script>
     <script>
         (() => {
             const CSV_URL = 'https://script.google.com/macros/s/AKfycbwmNgg2V8PzcWHrOXSD8mNA4MALz46u50xb9Ol15Svj5D5A1bDOvKxLUs2krySTT8Behg/exec';
@@ -142,31 +143,6 @@
             const dateElement = document.getElementById('card-date');
             const timeElement = document.getElementById('card-time');
             const downloadBtn = document.getElementById('download-btn');
-
-            const formatNumber = (num, decimals = 2) => {
-                const mult = Math.pow(10, decimals);
-                const rounded = Math.round(num * mult) / mult;
-                const str = rounded.toFixed(decimals);
-                const parts = str.split('.');
-                const intPart = parts[0]; const decPart = parts[1] || '';
-                let result = '', count = 0;
-                for (let i = intPart.length - 1; i >= 0; i--) {
-                    if (count > 0 && count % 2 === 0) result = '.' + result;
-                    result = intPart[i] + result; count++;
-                }
-                if (decimals > 0 && decPart) result += ',' + decPart;
-                return result;
-            };
-
-            const formatRateValue = (rate, code) => {
-                if (!rate || rate === 0) return 'SERVICIO NO DISPONIBLE';
-                if (code === 'NI' || code === 'EC') return formatNumber(rate, 2);
-                const noDecimals = ['COP', 'PYG', 'KRW', 'JPY', 'HUF', 'VND', 'CLP', 'IQD'];
-                if (noDecimals.includes(code)) return formatNumber(rate, 0);
-                if (rate >= 1000) return formatNumber(rate, 0);
-                const decimals = 2;
-                return formatNumber(rate, decimals);
-            };
 
             /* ========== XHR ========== */
             const loadCSV = () => {
@@ -185,24 +161,10 @@
             };
 
             const parseCSV = (csvText) => {
-                const lines = csvText.replace(/\r/g, '').split('\n');
-                if (lines.length < 2) return {};
-                const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                const rows = window.GSRateData.parseCSVRows(csvText);
                 const result = {};
-                for (let i = 1; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line) continue;
-                    const values = [];
-                    let inQuote = false, current = '';
-                    for (let c = 0; c < line.length; c++) {
-                        const chr = line[c];
-                        if (chr === '"') { inQuote = !inQuote; }
-                        else if (chr === ',' && !inQuote) { values.push(current.trim()); current = ''; }
-                        else { current += chr; }
-                    }
-                    values.push(current.trim());
-                    const obj = {};
-                    headers.forEach((h, idx) => { obj[h] = values[idx] || ''; });
+                for (let i = 0; i < rows.length; i++) {
+                    const obj = rows[i];
                     const typeRaw = (obj.tipo || obj.type || '').toLowerCase();
                     const isShipment = typeRaw === 'envio' || typeRaw === 'envios' || typeRaw === 'shipment';
                     if (!isShipment) continue;
@@ -214,10 +176,10 @@
                     const order = parseInt(obj.orden || obj.order || '999', 10);
                     if (!active) continue;
                     const key = code.toLowerCase();
-                    const rate = parseFloat(valueRaw.replace(/,/g, '.')) || 0;
+                    const rate = window.GSRateData.parseRate(valueRaw);
                     result[key] = {
                         country: name.toUpperCase(), code: code, rate: rate,
-                        rateFormatted: formatRateValue(rate, code),
+                        rateFormatted: window.GSRateData.formatShipmentRate(rate) || 'SERVICIO NO DISPONIBLE',
                         visual: 'assets/visuals/' + key + '.png',
                         enabled: rate > 0, order: order || 999
                     };

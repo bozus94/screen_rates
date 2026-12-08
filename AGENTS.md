@@ -29,20 +29,22 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | Añadir o cambiar una agencia | `agencyList` en `index.html` (clave, nombre y URL `/exec`). |
 | Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
 | Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
-| Cambiar el formato de tasas | Revisar conjuntamente `formatShipmentValue`/`formatCurrencyValue` en `index.html` y `formatRateValue` en `export.html`; sus reglas deben quedar alineadas. |
+| Cambiar el formato de tasas de envío | `shared-data.js` (`formatShipmentRate`); se consume en `index.html` y `export.html`. Mantén en ambas páginas sus mensajes de valor no disponible. |
+| Cambiar el formato de divisas | `formatCurrencyValue` en `index.html`; no comparte la regla de tasas de envío. |
 | Probar sin red | `USE_MOCK = true` en `index.html`; los datos de prueba están en `MOCK_DATA`. |
 | Ocultar la barra de depuración | `PRODUCTION = true` en `index.html`. Esto no oculta el overlay de `window.onerror`. |
 | Cambiar colores, tipografía o logotipo | Consultar la versión central enlazada en `RULES.md` y aplicar la identidad en las páginas afectadas. |
 | Elegir un tema | Consultar la guía central enlazada en `RULES.md`; la decisión de este proyecto está en `theme.md`. Las restricciones de implementación están en §4. |
 
 Las ubicaciones se describen por nombre de función, objeto o asset para que sigan siendo útiles si
-cambian los números de línea. Para tasas y formato numérico, modifica ambas páginas de datos cuando
-corresponda.
+cambian los números de línea. La conversión y el formato de tasas son comunes a las dos páginas de
+datos; comprueba el resultado en `index.html` y `export.html` al modificarlos.
 
 ## 3. Restricciones del repositorio
 
 - **Mantén la estructura existente.** No crees carpetas `css/`, `js/` o `src/`, ni renombres archivos.
-  Las cuatro páginas son autocontenidas; solo cambia esa organización si se solicita expresamente.
+  Las páginas mantienen su propio HTML, estilos e interfaz. `shared-data.js` es el helper común
+  autorizado para CSV y tasas; cualquier nueva extracción compartida requiere petición expresa.
 - **No añadas dependencias.** No incorpores npm, frameworks, bundlers ni librerías. La única
   dependencia externa admitida es `html2canvas` por CDN en `export.html`, que ya existe.
 - **No elimines ni vacíes archivos o assets** por parecer no utilizados. Algunos se referencian de
@@ -66,6 +68,13 @@ corresponda.
 - No introduzcas `display: flex`; el footer conserva su implementación existente con prefijos
   `-webkit-box`.
 - Conserva el transporte XHR y la rama JSONP de `s4-tizen24`.
+
+### `shared-data.js` — dependencia común de las páginas de datos
+
+- JavaScript ES5 solamente: `index.html` lo carga antes de su código en línea.
+- Conserva las funciones `GSRateData.parseCSVRows`, `GSRateData.parseRate` y
+  `GSRateData.formatShipmentRate`; `index.html` y `export.html` dependen de este archivo.
+- No traslades aquí transporte de red, acceso a endpoints ni código de interfaz.
 
 ### `export.html`, `themes.html` y `rules.html`
 
@@ -97,6 +106,8 @@ el puerto `5504`; no abras las páginas con `file://`.
 - **`themes.html`:** revisa las 2 × 3 combinaciones de tema y modo.
 - **`rules.html`:** revisa navegación lateral y copia del bloque de reglas.
 - **Tizen:** busca sintaxis ES6 y propiedades CSS prohibidas en `index.html`.
+- **Helper compartido:** comprueba que `shared-data.js` carga antes del código en línea y que la
+  pantalla conserva XHR y JSONP.
 
 Realiza solo las comprobaciones pertinentes al cambio; no instales herramientas para ejecutar tests.
 
@@ -124,3 +135,5 @@ Al terminar, informa de:
 - Si el cambio afecta a más de una página, en particular por contrato CSV, paleta o formato
   numérico.
 - Cualquier aspecto solicitado que haya quedado fuera de alcance, en lugar de improvisar una solución.
+- Registra cada cambio implementado en `log-changes.md` con un código único, motivo, archivos
+  afectados y pasos concretos para revertirlo. Añade entradas nuevas sin borrar el historial.
