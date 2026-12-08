@@ -225,7 +225,7 @@
                 keys.forEach(key => {
                     const data = ratesData[key];
                     const flag = data.code.substring(0, 2);
-                    html += `<option value="${key}">${flag} ${data.country}</option>`;
+                    html += `<option value="${window.GSRateData.escapeHTML(key)}">${window.GSRateData.escapeHTML(flag)} ${window.GSRateData.escapeHTML(data.country)}</option>`;
                 });
                 selector.innerHTML = html;
                 if (ratesData[currentCountry]) { selector.value = currentCountry; }
@@ -239,13 +239,13 @@
                 const rateDisplay = disabled ? 'SERVICIO NO DISPONIBLE' : data.rateFormatted;
                 cardContent.innerHTML = `
                     <div class="card-left">
-                        <div class="country-title">${data.country}</div>
+                        <div class="country-title">${window.GSRateData.escapeHTML(data.country)}</div>
                         <div class="country-divider"></div>
-                        <div class="country-rate ${disabled ? 'disabled' : ''}">${rateDisplay}</div>
+                        <div class="country-rate ${disabled ? 'disabled' : ''}">${window.GSRateData.escapeHTML(rateDisplay)}</div>
                     </div>
                     <div class="card-right">
                         <div class="visual-circle">
-                            <img src="${data.visual}" class="country-visual" alt="${data.country}" />
+                            <img src="${window.GSRateData.escapeHTML(data.visual)}" class="country-visual" alt="${window.GSRateData.escapeHTML(data.country)}" />
                         </div>
                     </div>`;
                 updateDateTime();

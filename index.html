@@ -968,9 +968,10 @@
 
             function createFlagHTML(code, cls, fbCls) {
                 var uniqueId = Math.floor(Math.random() * 99999);
+                var safeCode = window.GSRateData.escapeHTML(code);
                 return (
-                    '<div class="' + cls + '" id="flag-' + cls + '-' + code + '-' + uniqueId + '"></div>' +
-                    '<div class="' + fbCls + '" id="fb-' + fbCls + '-' + code + '">' + code + '</div>'
+                    '<div class="' + cls + '" id="flag-' + cls + '-' + safeCode + '-' + uniqueId + '"></div>' +
+                    '<div class="' + fbCls + '" id="fb-' + fbCls + '-' + safeCode + '">' + safeCode + '</div>'
                 );
             }
 
@@ -1006,8 +1007,8 @@
                     card.innerHTML =
                         createFlagHTML(item.code, "country-flag", "flag-fallback") +
                         '<div class="country-info">' +
-                        '<div class="country-name">' + item.name + '</div>' +
-                        '<div class="country-value' + disabled + '">' + item.value + '</div>' +
+                        '<div class="country-name">' + window.GSRateData.escapeHTML(item.name) + '</div>' +
+                        '<div class="country-value' + disabled + '">' + window.GSRateData.escapeHTML(item.value) + '</div>' +
                         '</div>';
                     container.appendChild(card);
                     var flagEl = card.getElementsByClassName("country-flag")[0];
@@ -1044,8 +1045,8 @@
                         '<div class="currency-item' + (isLast ? " last-in-row" : "") + '">' +
                         createFlagHTML(curr.code, "currency-flag", "currency-flag-fallback") +
                         '<div class="currency-info">' +
-                        '<div class="currency-name">' + curr.name + '</div>' +
-                        '<div class="currency-value">' + curr.value + '</div>' +
+                        '<div class="currency-name">' + window.GSRateData.escapeHTML(curr.name) + '</div>' +
+                        '<div class="currency-value">' + window.GSRateData.escapeHTML(curr.value) + '</div>' +
                         '</div>' +
                         '</div>';
                 }
@@ -1054,7 +1055,7 @@
                 for (var k = 0; k < items.length; k++) {
                     var fEl = items[k].getElementsByClassName("currency-flag")[0];
                     var fbEl = items[k].getElementsByClassName("currency-flag-fallback")[0];
-                    var codeText = fbEl ? fbEl.innerHTML : "";
+                    var codeText = fbEl ? fbEl.textContent : "";
                     probeFlagImage(fEl, fbEl, flagMap[codeText] || "");
                 }
             }

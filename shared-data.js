@@ -4,6 +4,16 @@
         return String(value).replace(/^\s+|\s+$/g, "");
     }
 
+    function escapeHTML(value) {
+        if (value === undefined || value === null) return "";
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
     function parseCSVRows(csvText) {
         var lines = String(csvText).replace(/\r/g, "").split("\n");
         if (lines.length < 2) {
@@ -80,6 +90,7 @@
 
     global.GSRateData = {
         parseCSVRows: parseCSVRows,
+        escapeHTML: escapeHTML,
         parseRate: parseRate,
         formatShipmentRate: formatShipmentRate
     };

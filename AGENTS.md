@@ -74,7 +74,8 @@ datos; comprueba el resultado en `index.html` y `export.html` al modificarlos.
 
 - JavaScript ES5 solamente: `index.html` lo carga antes de su código en línea.
 - Conserva las funciones `GSRateData.parseCSVRows`, `GSRateData.parseRate` y
-  `GSRateData.formatShipmentRate`; `index.html` y `export.html` dependen de este archivo.
+  `GSRateData.formatShipmentRate` y `GSRateData.escapeHTML`; `index.html` y `export.html` dependen
+  de este archivo.
 - No traslades aquí transporte de red, acceso a endpoints ni código de interfaz.
 
 ### `export.html`, `themes.html` y `rules.html`
@@ -90,8 +91,8 @@ Estas páginas de escritorio admiten ES6+ y CSS moderno. No traslades esas carac
   una clase, busca sus usos en JavaScript (`getElementsByClassName`, `classList`) y CSS.
 - Usa IDs en kebab-case y respeta los prefijos existentes (`db-`, `no-data-`, `flag-`, `fb-`, `card-`).
 - Mantén números en formato es-ES (`.` para miles y `,` para decimales) y fechas en mayúsculas.
-- Los datos del CSV no se escapan actualmente (P15). Si editas esa ruta, no añadas nuevos datos sin
-  escape a `innerHTML`.
+- Escapa con `GSRateData.escapeHTML` los datos del CSV antes de interpolarlos en HTML. En código
+  nuevo, prefiere `textContent` cuando no haga falta construir marcado.
 
 ## 6. Verificación manual
 

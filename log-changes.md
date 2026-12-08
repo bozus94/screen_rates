@@ -381,3 +381,13 @@ La función anterior de URL devolvía `honduras` como clave por defecto, y `upda
 - **Compatibilidad:** solo cambia el temporizador de refresco periódico en `index.html`; conserva sintaxis ES5, XHR, JSONP y el contrato CSV.
 - **Verificación realizada:** comprobación estática del valor (`900000` ms), sus usos y las referencias documentales. No se esperó 15 minutos para observar una petición real ni se probó en Tizen.
 - **Reversión:** usar `CHG-20261208-DATA-REFRESH-001`; restaurar `var DATA_REFRESH_INTERVAL = 600000;` y, si se desea recuperar el comentario anterior, añadir `/* var DATA_REFRESH_INTERVAL = 600000; */` en `index.html`. Restaurar en `README.md` y `PROJECT_CONTEXT.md` las referencias de 15 min a 30 s y la nota de valor comentado. Revertir por separado la corrección del texto de P14 en `log-changes.md`; eliminar únicamente esta entrada nueva.
+
+## CHG-20261208-P15-001 — Escapar datos CSV antes de insertarlos en HTML
+
+- **Fecha:** 2026-12-08
+- **Archivos:** `shared-data.js`, `index.html`, `export.html`, `AGENTS.md`, `PROJECT_CONTEXT.md` y esta entrada en `log-changes.md`.
+- **Motivo:** nombres, valores y códigos procedentes del CSV se interpolaban en `innerHTML` sin escape.
+- **Cambio:** se añadió `GSRateData.escapeHTML` (ES5) y se aplica a los campos CSV interpolados en contenido y atributos HTML de tarjetas y opciones. La lectura del código de fallback usa `textContent`. No cambian el parser ni el contrato CSV.
+- **Compatibilidad:** `shared-data.js` e `index.html` conservan ES5; `export.html` usa el helper compartido existente.
+- **Verificación realizada:** revisión estática de las interpolaciones dinámicas detectadas en ambas páginas y comprobación de diff; no se ejecutó prueba en navegador/Tizen.
+- **Reversión:** usar `CHG-20261208-P15-001`; retirar `escapeHTML` y su exportación en `shared-data.js`, revertir sus usos en `index.html` y `export.html` (incluido `fbEl.textContent` a `fbEl.innerHTML`), restaurar las notas previas de P15 en `AGENTS.md` y `PROJECT_CONTEXT.md`, y eliminar únicamente esta entrada del log.

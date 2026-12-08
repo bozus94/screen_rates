@@ -8,8 +8,8 @@ P1-P21 permiten referirse a esos problemas sin depender de números de línea, q
 
 ## 1. Resumen del sistema
 El proyecto contiene cuatro páginas estáticas que se sirven directamente. `index.html` y
-`export.html` comparten `shared-data.js` para procesar CSV y formatear tasas; no comparten estado en
-tiempo de ejecución ni interfaz:
+`export.html` comparten `shared-data.js` para procesar CSV, escapar contenido HTML dinámico y
+formatear tasas; no comparten estado en tiempo de ejecución ni interfaz:
 
 | Página | Función | Datos |
 | --- | --- | --- |
@@ -64,8 +64,9 @@ los estados vacíos cuando falta esa cabecera (P10 resuelto). `index.html` admit
 **El contrato CSV y los endpoints tienen consumidores fuera del repositorio.** No los cambies sin
 autorización explícita; las restricciones de trabajo están en `AGENTS.md`.
 
-`shared-data.js` contiene el tokenizador común `parseCSVRows`, la conversión `parseRate` y el
-formateador de tasas `formatShipmentRate`. Cada página conserva su mapeo de filas y su presentación.
+`shared-data.js` contiene el tokenizador común `parseCSVRows`, el escape HTML `escapeHTML`, la
+conversión `parseRate` y el formateador de tasas `formatShipmentRate`. Cada página conserva su mapeo
+de filas y su presentación.
 
 ## 3. `index.html` — pantalla de cartelería
 
@@ -244,10 +245,10 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
 ### Arquitectura y mantenimiento
 
 - **P1 — HTML monolítico:** CSS y JavaScript de interfaz siguen en línea en `index.html` (aprox. 600
-  líneas CSS y 675 líneas JS). `shared-data.js` contiene únicamente el parseo CSV común y el formato
-  de tasas; no hay hoja de estilos común.
+  líneas CSS y 675 líneas JS). `shared-data.js` contiene utilidades de datos y escape HTML; no hay
+  hoja de estilos común.
 - **P2 — Duplicación parcial de datos:** endpoints y mapeo de filas siguen definidos por página;
-  tokenización CSV, conversión y formato de tasas se comparten en `shared-data.js`.
+  tokenización CSV, conversión, escape HTML y formato de tasas se comparten en `shared-data.js`.
 - **P3 — Convención heredada no aplicada:** `rules.html` conserva ejemplos que exigen clases con
   prefijo `gsenvios-`; el código actual usa clases BEM sin ese prefijo. Esos ejemplos no son una norma
   de marca vigente.
@@ -290,8 +291,8 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   de escritorio y su CSS no debe copiarse a `index.html`.
 - **P13 — Dependencia de CDN:** si no carga `html2canvas`, falla el botón de exportación. Google
   Fonts también depende de la red; las páginas degradan a tipografías de sistema.
-- **P15 — Datos CSV interpolados sin escape:** nombres y valores se insertan en `innerHTML` en ambas
-  páginas de datos. El origen es una hoja interna, pero el contenido no se valida.
+- **P15 — Resuelto:** `shared-data.js` ofrece `GSRateData.escapeHTML`; `index.html` y `export.html`
+  escapan los campos del CSV antes de interpolarlos en tarjetas, opciones y atributos HTML.
 - **P16 — Depuración visible:** `PRODUCTION = false` mantiene el pie de diagnóstico visible.
   Además, `window.onerror` dibuja un panel rojo sobre la cartelería independiente de `PRODUCTION` y
   no deduplica errores repetidos.
