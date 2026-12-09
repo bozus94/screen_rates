@@ -139,6 +139,62 @@
             position: relative;
         }
 
+        .rates-panel {
+            float: left;
+            width: 37%;
+            height: 100%;
+            margin-right: 1.3%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ads-panel {
+            float: right;
+            width: 61.7%;
+            height: 94.5%;
+            overflow: hidden;
+            position: relative;
+            border-radius: 18px;
+            background: #07304A;
+            background: -webkit-linear-gradient(135deg, #07304A, #0167A2);
+            background: linear-gradient(135deg, #07304A, #0167A2);
+        }
+
+        .ads-slide {
+            width: 100%;
+            height: 100%;
+            background-position: center center;
+            background-repeat: no-repeat;
+            -webkit-background-size: cover;
+            background-size: cover;
+            opacity: 1;
+            -webkit-transition: opacity 0.8s ease;
+            transition: opacity 0.8s ease;
+        }
+
+        .ads-slide.fade-out {
+            opacity: 0;
+        }
+
+        .ads-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: table;
+            text-align: center;
+            color: #D9D9D9;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 4px;
+        }
+
+        .ads-placeholder span {
+            display: table-cell;
+            vertical-align: middle;
+        }
+
         /* ========== DIVISOR ========== */
         .divider-section {
             width: 100%;
@@ -209,8 +265,9 @@
 
         .country-card {
             float: left;
-            width: 31.5%;
-            margin-right: 2.75%;
+            width: 48.75%;
+            height: 30.5%;
+            margin-right: 2.5%;
             margin-bottom: 1.5%;
             background: #0167A2;
             background: -webkit-linear-gradient(135deg, #0167A2, #07304A);
@@ -222,6 +279,7 @@
             border-radius: 18px;
             padding: 26px 22px;
             overflow: hidden;
+            position: relative;
             zoom: 1;
         }
 
@@ -229,8 +287,26 @@
             margin-right: 0;
         }
 
-        .country-card:nth-child(3n+1) {
+        .country-card:nth-child(2n+1) {
             clear: left;
+        }
+
+        .country-content {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: -webkit-box;
+            -webkit-box-orient: horizontal;
+            -webkit-box-pack: center;
+            -webkit-box-align: center;
+        }
+
+        .country-content .country-flag,
+        .country-content .flag-fallback {
+            float: none;
+            -webkit-box-flex: 0;
         }
 
         .country-flag {
@@ -265,10 +341,10 @@
         }
 
         .country-info {
-            float: left;
-            width: calc(100% - 108px);
-            text-align: left;
-            padding-top: 6px;
+            float: none;
+            width: 50%;
+            text-align: center;
+            padding-top: 0;
         }
 
         .country-name {
@@ -641,10 +717,16 @@
         </div>
 
         <div class="content-container">
-            <div class="shipments-section" id="shipments-section">
-                <div id="rates-grid" class="countries-grid cf"></div>
-                <div id="no-data-shipments" class="no-data-message" style="display:none;">
-                    <span>Sin Datos</span>
+            <div class="shipments-section cf" id="shipments-section">
+                <div class="rates-panel">
+                    <div id="rates-grid" class="countries-grid cf"></div>
+                    <div id="no-data-shipments" class="no-data-message" style="display:none;">
+                        <span>Sin Datos</span>
+                    </div>
+                </div>
+                <div class="ads-panel" id="ads-panel">
+                    <div id="ads-slide" class="ads-slide"></div>
+                    <div id="ads-placeholder" class="ads-placeholder"><span>AVISOS PARA CLIENTES</span></div>
                 </div>
             </div>
 
@@ -744,6 +826,10 @@
             var DATA_REFRESH_INTERVAL = 900000;
             var RETRY_INTERVAL = 60000;
             var CAROUSEL_INTERVAL = 10000;
+            var SHIPMENTS_PER_SLIDE = 6;
+            var SHIPMENTS_CAROUSEL_INTERVAL = 20000;
+            var ADS_CAROUSEL_INTERVAL = 20000;
+            var MAX_ADS = 5;
 
             var isLoading = false;
             var retryTimer = null;
@@ -751,8 +837,14 @@
             var currentSlide = 0;
             var slideTimer = null;
             var shipmentsData = [];
+            var shipmentsCarousel = [];
+            var shipmentsCurrentSlide = 0;
+            var shipmentsSlideTimer = null;
             var currenciesData = [];
             var currenciesCarousel = [];
+            var adsData = [];
+            var adsCurrentIndex = 0;
+            var adsSlideTimer = null;
             var firstLoad = true;
 
             var agencyConfig = window.GSAgencyConfig;
@@ -777,6 +869,12 @@
                 { type: "shipment", code: "EC", name: "Ecuador", value: "1.154", order: 4, active: true },
                 { type: "shipment", code: "BO", name: "Bolivia", value: "11.36", order: 5, active: true },
                 { type: "shipment", code: "PY", name: "Paraguay", value: "7108", order: 6, active: true },
+                { type: "shipment", code: "NI", name: "Nicaragua", value: "36.50", order: 7, active: true },
+                { type: "shipment", code: "PE", name: "Perú", value: "3.75", order: 8, active: true },
+                { type: "shipment", code: "MA", name: "Marruecos", value: "10.20", order: 9, active: true },
+                { type: "shipment", code: "PK", name: "Pakistán", value: "75.00", order: 10, active: true },
+                { type: "shipment", code: "BR", name: "Brasil", value: "5.21", order: 11, active: true },
+                { type: "shipment", code: "PH", name: "Filipinas", value: "58.50", order: 12, active: true },
                 { type: "currency", code: "USD", name: "Dolar Americano", value: "1.0512", order: 1, active: true },
                 { type: "currency", code: "GBP", name: "Libra Esterlina", value: "0.9421", order: 2, active: true },
                 { type: "currency", code: "CHF", name: "Franco Suizo", value: "1.0234", order: 3, active: true },
@@ -853,31 +951,6 @@
                         setTimeout(function () { element.classList.remove('updating'); }, 2000);
                     })(el2);
                 }
-            }
-
-            function updateShipmentValues() {
-                var cards = document.getElementsByClassName('country-card');
-                for (var i = 0; i < cards.length; i++) {
-                    if (i < shipmentsData.length) {
-                        var valEl = cards[i].getElementsByClassName('country-value')[0];
-                        if (valEl) {
-                            valEl.textContent = shipmentsData[i].value;
-                            valEl.className = 'country-value' + (shipmentsData[i].value === 'No disponible' ? ' disabled' : '');
-                        }
-                    }
-                }
-            }
-
-            function shipmentCardsMatch(nextShipments) {
-                var cards = document.getElementsByClassName('country-card');
-                if (cards.length !== nextShipments.length) return false;
-                for (var i = 0; i < cards.length; i++) {
-                    var codeEl = cards[i].getElementsByClassName('flag-fallback')[0];
-                    var nameEl = cards[i].getElementsByClassName('country-name')[0];
-                    if (!codeEl || codeEl.textContent !== nextShipments[i].code) return false;
-                    if (!nameEl || nameEl.textContent !== nextShipments[i].name) return false;
-                }
-                return true;
             }
 
             function updateCurrencyValues() {
@@ -1034,28 +1107,75 @@
                 applyFlagImage(flagEl, fallbackEl, src, entry.status === "loaded");
             }
 
-            function renderShipments() {
+            function buildShipmentsCarousel() {
+                shipmentsCarousel = [];
+                for (var i = 0; i < shipmentsData.length; i += SHIPMENTS_PER_SLIDE) {
+                    var page = [];
+                    for (var j = i; j < i + SHIPMENTS_PER_SLIDE && j < shipmentsData.length; j++) {
+                        page.push(shipmentsData[j]);
+                    }
+                    shipmentsCarousel.push(page);
+                }
+                if (shipmentsCurrentSlide >= shipmentsCarousel.length) shipmentsCurrentSlide = 0;
+            }
+
+            function renderShipmentsSlide(index) {
                 var container = $id("rates-grid");
                 if (!container) return;
                 container.innerHTML = "";
-                if (!shipmentsData || shipmentsData.length === 0) return;
-                for (var i = 0; i < shipmentsData.length; i++) {
-                    var item = shipmentsData[i];
+                if (!shipmentsCarousel || shipmentsCarousel.length === 0) return;
+                var page = shipmentsCarousel[index];
+                if (!page) return;
+                for (var i = 0; i < page.length; i++) {
+                    var item = page[i];
                     var card = document.createElement("div");
-                    var isLast = (i + 1) % 3 === 0;
+                    var isLast = (i + 1) % 2 === 0;
                     var disabled = item.value === "No disponible" ? " disabled" : "";
                     card.className = "country-card" + (isLast ? " last-in-row" : "");
                     card.innerHTML =
+                        '<div class="country-content">' +
                         createFlagHTML(item.code, "country-flag", "flag-fallback") +
                         '<div class="country-info">' +
                         '<div class="country-name">' + window.GSRateData.escapeHTML(item.name) + '</div>' +
                         '<div class="country-value' + disabled + '">' + window.GSRateData.escapeHTML(item.value) + '</div>' +
+                        '</div>' +
                         '</div>';
                     container.appendChild(card);
                     var flagEl = card.getElementsByClassName("country-flag")[0];
                     var fbEl = card.getElementsByClassName("flag-fallback")[0];
                     probeFlagImage(flagEl, fbEl, flagMap[item.code] || "");
                 }
+            }
+
+            function nextShipmentsSlide() {
+                if (shipmentsCarousel.length <= 1) return;
+                shipmentsCurrentSlide = (shipmentsCurrentSlide + 1) % shipmentsCarousel.length;
+                renderShipmentsSlide(shipmentsCurrentSlide);
+            }
+
+            function resetShipmentsCarouselTimer() {
+                if (shipmentsSlideTimer) clearInterval(shipmentsSlideTimer);
+                shipmentsSlideTimer = null;
+                if (shipmentsCarousel.length > 1) {
+                    shipmentsSlideTimer = setInterval(nextShipmentsSlide, SHIPMENTS_CAROUSEL_INTERVAL);
+                }
+            }
+
+            function clearShipmentsCarousel() {
+                if (shipmentsSlideTimer) clearInterval(shipmentsSlideTimer);
+                shipmentsSlideTimer = null;
+                shipmentsCarousel = [];
+                shipmentsCurrentSlide = 0;
+                $id('rates-grid').innerHTML = '';
+            }
+
+            function initShipmentsCarousel() {
+                if (shipmentsCarousel.length === 0) {
+                    clearShipmentsCarousel();
+                    return;
+                }
+                renderShipmentsSlide(shipmentsCurrentSlide);
+                resetShipmentsCarouselTimer();
             }
 
             function buildCarouselPages() {
@@ -1128,6 +1248,89 @@
                 resetCarouselTimer();
             }
 
+            function parseAdsCSV(csvText) {
+                var rows = window.GSRateData.parseCSVRows(csvText);
+                var items = [];
+                for (var i = 0; i < rows.length; i++) {
+                    var row = rows[i];
+                    var activeRaw = (row.activo || row.active || "").toLowerCase();
+                    var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1";
+                    if (!active) continue;
+                    var url = trim(row.url || row.ruta || "");
+                    if (!url || url.indexOf("assets/ads/") !== 0 || url.indexOf("..") !== -1) continue;
+                    var order = parseInt(row.orden || row.order || "999", 10);
+                    if (isNaN(order)) order = 999;
+                    items.push({ url: url, order: order });
+                }
+                items.sort(function (a, b) { return a.order - b.order; });
+                if (items.length > MAX_ADS) items.length = MAX_ADS;
+                return items;
+            }
+
+            function scheduleNextAd() {
+                if (adsSlideTimer) clearTimeout(adsSlideTimer);
+                adsSlideTimer = null;
+                if (adsData.length > 1) {
+                    adsSlideTimer = setTimeout(function () {
+                        adsSlideTimer = null;
+                        showAd((adsCurrentIndex + 1) % adsData.length, true, 0);
+                    }, ADS_CAROUSEL_INTERVAL);
+                }
+            }
+
+            function showAd(index, fade, attempts) {
+                if (!adsData.length) return;
+                if (attempts >= adsData.length) {
+                    var failedSlide = $id('ads-slide');
+                    var failedPlaceholder = $id('ads-placeholder');
+                    if (failedSlide) {
+                        failedSlide.className = 'ads-slide';
+                        failedSlide.style.backgroundImage = 'none';
+                    }
+                    if (failedPlaceholder) failedPlaceholder.style.display = '';
+                    return;
+                }
+                var item = adsData[index];
+                var image = new Image();
+                image.onload = function () {
+                    var slide = $id('ads-slide');
+                    var placeholder = $id('ads-placeholder');
+                    if (!slide) return;
+                    function showLoadedImage() {
+                        slide.style.backgroundImage = 'url("' + item.url + '")';
+                        slide.className = 'ads-slide';
+                        adsCurrentIndex = index;
+                        if (placeholder) placeholder.style.display = 'none';
+                        scheduleNextAd();
+                    }
+                    if (fade) {
+                        slide.className = 'ads-slide fade-out';
+                        setTimeout(function () {
+                            showLoadedImage();
+                        }, 800);
+                    } else {
+                        showLoadedImage();
+                    }
+                };
+                image.onerror = function () {
+                    log('No se pudo cargar el anuncio: ' + item.url);
+                    showAd((index + 1) % adsData.length, fade, attempts + 1);
+                };
+                image.src = item.url;
+            }
+
+            function loadAds() {
+                var url = 'assets/ads/ads.csv?nocache=' + new Date().getTime();
+                loadViaXHR(url, function (err, csvText) {
+                    if (err) {
+                        log('No se pudo cargar la lista de anuncios: ' + err.message);
+                        return;
+                    }
+                    adsData = parseAdsCSV(csvText);
+                    if (adsData.length > 0) showAd(0, false, 0);
+                });
+            }
+
             function parseCSV(csvText) {
                 var parsedRows = window.GSRateData.parseActiveRows(csvText, true);
                 var shipmentsTemp = [];
@@ -1135,8 +1338,9 @@
                 if (parsedRows.error) {
                     return { shipments: shipmentsTemp, currencies: currenciesTemp, error: parsedRows.error };
                 }
-                for (var i = 0; i < parsedRows.shipments.length; i++) {
+                for (var i = 0; i < parsedRows.shipments.length && shipmentsTemp.length < 12; i++) {
                     var shipment = parsedRows.shipments[i];
+                    if (!shipment.code || !shipment.name) continue;
                     shipmentsTemp.push({
                         code: shipment.code,
                         name: shipment.name,
@@ -1245,6 +1449,7 @@
                 for (var i = 0; i < MOCK_DATA.length; i++) {
                     var item = MOCK_DATA[i];
                     if (!item.active) continue;
+                    if (item.type === "shipment" && shipments.length >= 12) continue;
                     var formattedValue = item.type === "shipment"
                         ? formatShipmentValue(item.value, item.code)
                         : formatCurrencyValue(item.value, item.code);
@@ -1308,6 +1513,7 @@
 
                         if (shipmentsData.length === 0) {
                             showNoData(err.message === 'CSV sin columna activo/active' ? err.message : 'Sin Datos');
+                            clearShipmentsCarousel();
                             clearCarousel();
                         }
 
@@ -1329,21 +1535,23 @@
                         var isFirstOrRecovery = (firstLoad || shipmentsData.length === 0);
                         shipmentsData = data.shipments;
                         currenciesData = data.currencies;
+                        buildShipmentsCarousel();
 
-                        if (isFirstOrRecovery) {
+                        if (shipmentsData.length === 0) {
+                            showNoData('Sin Datos');
+                            clearShipmentsCarousel();
+                            clearCarousel();
+                        } else if (isFirstOrRecovery) {
                             log('Render completo');
                             hideNoData();
-                            renderShipments();
+                            initShipmentsCarousel();
                             buildCarouselPages();
                             initCarousel();
                         } else {
                             log('Actualizacion silenciosa');
-                            if (shipmentCardsMatch(shipmentsData)) {
-                                updateShipmentValues();
-                            } else {
-                                log('Cambió la composición u orden de envíos; se reconstruyen las tarjetas');
-                                renderShipments();
-                            }
+                            $id('no-data-shipments').style.display = 'none';
+                            renderShipmentsSlide(shipmentsCurrentSlide);
+                            resetShipmentsCarouselTimer();
                             buildCarouselPages();
                             /* CORRECCIÓN: Reiniciar carrusel en slide 0 al actualizar */
                             currentSlide = 0;
@@ -1381,6 +1589,7 @@
                 (window.GS_PRODUCTION) ? debugVisibility() : updateDebug(window.MODELO_TIZEN, window.USAR_JSONP ? 'JSONP' : 'XHR', 'Iniciando...');
                 initLogoFallback();
                 preloadFlagImages();
+                loadAds();
                 setAgencyName();
                 startClock();
                 refreshData(false);

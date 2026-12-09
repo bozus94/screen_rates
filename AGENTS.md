@@ -30,6 +30,7 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | Cabecera vacía en `/index.html` sin `?agency=` | Comportamiento intencional de la página de prueba. Las pantallas de producción incluyen `?agency=<clave>`; no añadas un nombre por defecto. |
 | Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
 | Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
+| Añadir o cambiar anuncios de la pantalla | Hasta cinco imágenes de máximo 3 MB en `assets/ads/` y filas en `assets/ads/ads.csv` (`orden`, `activo`, `url` local). |
 | Cambiar el formato de tasas de envío | `shared-data.js` (`formatShipmentRate`); se consume en `index.html` y `export.html`. Mantén en ambas páginas sus mensajes de valor no disponible. |
 | Cambiar el formato de divisas | `formatCurrencyValue` en `index.html`; no comparte la regla de tasas de envío. |
 | Probar sin red | `USE_MOCK = true` en `index.html`; los datos de prueba están en `MOCK_DATA`. |
@@ -107,7 +108,8 @@ No hay tests automatizados. Cuando el cambio lo requiera, sirve el sitio por HTT
 el puerto `5504`; no abras las páginas con `file://`.
 
 - **`index.html`:** comprueba que desaparece el loader, aparecen tarjetas, el carrusel rota cada
-  10 s, el indicador muestra `Actualizado HH:MM` y la consola queda limpia.
+  20 s entre grupos de tasas, el carrusel de anuncios hace fundido, el carrusel de divisas sigue
+  rotando cada 10 s, el indicador muestra `Actualizado HH:MM` y la consola queda limpia.
 - **Agencia:** abre `index.html?agency=badalona` y comprueba el nombre de agencia en la cabecera.
 - **Error de red:** sin conexión o con endpoint inválido, comprueba `Sin conexión` o `Sin Datos`, el
   indicador `Reintentando...` y el reintento a los 60 s sin que el loader tape la pantalla.

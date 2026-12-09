@@ -13,7 +13,7 @@ El proyecto no tiene proceso de compilación, gestor de paquetes, tests ni pipel
 
 | Archivo | Qué contiene | Uso previsto |
 | --- | --- | --- |
-| `index.html` | Cabecera con agencia y fecha, tarjetas de envíos, carrusel de divisas y estado de actualización. | Producción en televisores Samsung Tizen S2, S4 y S5. |
+| `index.html` | Cabecera con agencia y fecha, carrusel de tasas, anuncios, carrusel de divisas y estado de actualización. | Producción en televisores Samsung Tizen S2, S4 y S5. |
 | `export.html` | Selector de país, tarjeta de tasa y descarga de la tarjeta como PNG. | Herramienta de escritorio. |
 | `themes.html` | Muestras del tema Oficial y Alternativo en modo claro y oscuro. | Herramienta interna de escritorio. |
 | `rules.html` | Visor visual interno con un bloque `.cursorrules` copiable. No es fuente normativa. | Documentación interna. |
@@ -75,7 +75,8 @@ screen_rates/
     ├── logo/
     │   └── logo.svg        Logotipo usado por index.html
     ├── flags/              Banderas SVG usadas por index.html
-    └── visuals/            Imágenes PNG usadas por export.html
+    ├── visuals/            Imágenes PNG usadas por export.html
+    └── ads/                Imágenes y manifiesto CSV de anuncios de index.html
 ```
 
 ## Tecnologías

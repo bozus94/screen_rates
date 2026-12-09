@@ -4,6 +4,46 @@ Este archivo registra cambios funcionales con un código único y los fragmentos
 para revertirlos. Para restablecer un cambio, localiza su código y sustituye los bloques actuales
 por los bloques indicados en «Restauración». Conserva la entrada y añade la fecha de reversión.
 
+## CHG-20261209-CARD-CENTER-001 — Centrar el contenido de las tarjetas
+
+- **Fecha:** 2026-12-09
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** centrar la bandera, el nombre y la tasa dentro de cada tarjeta.
+- **Cambio:** se agrupan los elementos en `.country-content` y se centran horizontal y verticalmente con el modelo prefijado `-webkit-box`; el texto queda centrado.
+- **Compatibilidad:** solo JavaScript ES5 y CSS con prefijo WebKit; no introduce `display:flex` ni cambia datos o temporizadores.
+- **Verificación realizada:** revisión estática del diff y `git diff --check`; no se hizo revisión visual en navegador ni prueba en Tizen.
+- **Reversión:** retirar el wrapper `.country-content` del marcado generado por `renderShipmentsSlide`, quitar sus reglas y restaurar en `.country-info` los valores previos `float:left`, `width:calc(100% - 108px)`, `text-align:left` y `padding-top:6px`. Retirar `position:relative` de `.country-card`, restaurar la descripción anterior en `PROJECT_CONTEXT.md` y eliminar únicamente esta entrada del log.
+
+## CHG-20261209-ADS-SIZE-002 — Ampliar la columna publicitaria
+
+- **Fecha:** 2026-12-09
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** ajustar la proporción horizontal solicitada, dando más espacio visible a las imágenes publicitarias.
+- **Cambio:** `.rates-panel` pasa a 37 % y `.ads-panel` a 61,7 %, manteniendo 1,3 % de separación. La altura del anuncio pasa a 94,5 % para alinearse con el tramo visible de las tres filas de tarjetas.
+- **Compatibilidad:** solo cambian porcentajes CSS; no afecta JavaScript, XHR, JSONP, CSV ni los temporizadores.
+- **Verificación realizada:** revisión estática del cálculo de proporciones y `git diff --check`; no se hizo revisión visual en navegador ni prueba en Tizen.
+- **Reversión:** restaurar en `index.html` los valores de `.rates-panel` a `47 %` y de `.ads-panel` a `51,7 %` de ancho y `95,4 %` de alto. Reponer la descripción anterior de ambas zonas en `PROJECT_CONTEXT.md` y eliminar únicamente esta entrada del log.
+
+## CHG-20261209-ADS-SIZE-001 — Ajustar el tamaño de las columnas
+
+- **Fecha:** 2026-12-09
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** dar un 10 % más de ancho al panel de anuncios y alinear su altura con el tramo ocupado por las tres filas de tarjetas.
+- **Cambio:** `.rates-panel` ocupa 47 % del ancho, el espacio central 1,3 % y `.ads-panel` 51,7 %; la altura del anuncio queda en 95,4 % de la zona de tasas, igualando desde el inicio de la primera tarjeta hasta el final de la última.
+- **Compatibilidad:** solo cambian porcentajes CSS; no afecta JavaScript, XHR, JSONP, CSV ni los temporizadores.
+- **Verificación realizada:** revisión estática del cálculo de proporciones y `git diff --check`; no se hizo revisión visual en navegador ni prueba en Tizen.
+- **Reversión:** restaurar en `index.html` los valores previos de `.rates-panel` y `.ads-panel` (`49.35%` de ancho para ambos y `100%` de alto para `.ads-panel`). Reponer la descripción anterior de ambas zonas en `PROJECT_CONTEXT.md` y eliminar únicamente esta entrada del log.
+
+## CHG-20261209-ADS-RATES-001 — Dividir tasas y anuncios en la pantalla
+
+- **Fecha:** 2026-12-09
+- **Archivos:** `index.html`, `assets/ads/ads.csv`, `AGENTS.md`, `README.md`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** mostrar tasas y avisos para clientes en paralelo sin cambiar el CSV de tasas ni el carrusel de divisas.
+- **Cambio:** `index.html` muestra los primeros 12 envíos activos con código y nombre, en grupos de seis cada 20 s; `MOCK_DATA` contiene 12 filas de muestra para visualizar ambos grupos. Añade un carrusel local de hasta cinco imágenes de máximo 3 MB con fundido y 20 s por imagen. `assets/ads/ads.csv` define `orden,activo,url`; las rutas deben empezar por `assets/ads/`. Sin imágenes activas se muestra «AVISOS PARA CLIENTES». El carrusel de divisas conserva sus cuatro elementos por página y 10 s.
+- **Compatibilidad:** `index.html` y la lógica nueva usan JavaScript ES5, mantienen XHR/JSONP y no agregan dependencias. Se conserva el formato del CSV de tasas.
+- **Verificación realizada:** revisión estática del diff y restricciones ES5/CSS. No se hizo revisión visual en navegador ni prueba en Tizen. Aún no se han proporcionado imágenes de anuncios.
+- **Reversión:** retirar las reglas `.rates-panel`, `.ads-panel`, `.ads-slide`, `.ads-placeholder` y los estilos de rejilla nuevos; restaurar el marcado previo de `#shipments-section`; retirar las constantes, variables y funciones de carrusel de tasas/anuncios, y restaurar el renderizado original de envíos y su actualización en `refreshData`. Eliminar `assets/ads/ads.csv` y revertir las referencias de publicidad de `AGENTS.md`, `README.md` y `PROJECT_CONTEXT.md`. Eliminar únicamente esta entrada del log.
+
 ## CHG-20261208-P7-001 — Unificar formato de tasas de envío
 
 - **Fecha:** 2026-12-08

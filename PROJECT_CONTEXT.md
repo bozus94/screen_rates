@@ -25,7 +25,8 @@ compartida.
 ```text
 Google Sheet → Apps Script /exec (por agencia) → CSV
                                                   ├─ index.html: XHR o JSONP → shared-data.js → envíos y divisas
-                                                  │  → rejilla + carrusel (10 s), refresco (15 min)
+                                                  │  → tasas (12 máx., grupos de 6/20 s) + anuncios locales (20 s)
+                                                  │  → divisas (10 s), refresco (15 min)
                                                   │  → reintento tras error (60 s)
                                                   └─ export.html: XHR → shared-data.js → parseo de envíos
                                                      → tarjeta → html2canvas → PNG
@@ -78,7 +79,8 @@ La pantalla tiene diseño fijo, calculado para 1920 × 1080; no es responsive. U
 | Región | Elementos y comportamiento |
 | --- | --- |
 | Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde naranja. Los textos destacados usan `#F4933E` como variante de prueba. |
-| Envíos | `#rates-grid`, tarjetas `.country-card`, tres columnas fijas; cada tarjeta muestra bandera circular, nombre y valor. |
+| Tasas | `.rates-panel` y `#rates-grid`, tarjetas `.country-card` en dos columnas; bandera, nombre y tasa quedan centrados en ambos ejes. Ocupa el 37 % del ancho y acepta los primeros 12 envíos activos en grupos de seis. |
+| Anuncios | `.ads-panel` ocupa el 61,7 % del ancho y alinea su altura con el tramo visible de las tarjetas. Carga hasta cinco imágenes locales de 3 MB máximo desde `assets/ads/ads.csv`; cambia cada 20 s con fundido. Sin anuncios disponibles, muestra «AVISOS PARA CLIENTES». |
 | Divisor | Texto `DIVISAS \| EXCHANGE` con separadores naranjas. |
 | Divisas | `#currencies-slide`, cuatro elementos por página de carrusel. |
 | Estados vacíos | `#no-data-shipments` y `#no-data-currencies` muestran «Sin Datos». |
@@ -94,42 +96,42 @@ Todo el código está dentro de un único IIFE y se agrupa en bloques funcionale
 | Arranque y dispositivo | Detección del modelo, `window.onerror`, `init` y `DOMContentLoaded`; inicia reloj, agencia y carga. |
 | Utilidades y formato | `$id`, `trim`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
 | Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
-| Renderizado | Precarga y caché de banderas, rejilla de envíos, actualización de valores, páginas y temporizador del carrusel. |
+| Renderizado | Precarga y caché de banderas, páginas de tasas, carrusel de anuncios locales y carrusel de divisas. |
 | Datos | Mapeo de filas mediante `GSRateData.parseActiveRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
 | Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
 | Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
 
 ### 3.3 Temporizadores y refresco
 
-El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, `currentSlide`, `slideTimer`,
-`shipmentsData`, `currenciesData`, `currenciesCarousel` y `firstLoad`.
+El estado interno incluye `isLoading`, `retryTimer`, `refreshTimer`, los temporizadores y páginas de
+tasas/divisas/anuncios, `shipmentsData`, `currenciesData` y `firstLoad`.
 
 | Ciclo | Intervalo | Efecto |
 | --- | --- | --- |
 | Actualización de datos | 15 min (`DATA_REFRESH_INTERVAL = 900000`) | Ejecuta `refreshData(true)` en silencio. |
 | Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; conserva visible la pantalla y muestra `Reintentando...`. |
-| Carrusel | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
+| Carrusel de tasas | 20 s (`SHIPMENTS_CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con seis países por página. |
+| Carrusel de anuncios | 20 s (`ADS_CAROUSEL_INTERVAL`) | Avanza entre hasta cinco imágenes locales con fundido. |
+| Carrusel de divisas | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
 | Reloj | 60 s | Actualiza fecha y hora de la cabecera con una compensación de +50 s. |
 | Recarga completa | `meta refresh` configurado en `3600` | Recarga la página cada hora (P14 resuelto). |
 
 `refreshData(silent)` es la entrada única y evita cargas simultáneas mediante `isLoading`:
 
 1. En la primera carga muestra el loader, descarga y analiza el CSV.
-2. En la primera carga exitosa o al recuperarse sin datos previos, oculta los estados vacíos, vuelve
-   a pintar envíos y reinicia el carrusel.
-3. En una actualización silenciosa, comprueba que las tarjetas mantengan cantidad, códigos y nombres
-   en el mismo orden. Si coinciden, actualiza solo los valores; si cambia la estructura, reconstruye
-   las tarjetas. También reconstruye el carrusel, vuelve a la página 0, parpadea los valores y
-   actualiza el indicador.
+2. En la primera carga exitosa o al recuperarse sin datos previos, oculta los estados vacíos, pinta el
+   grupo inicial de tasas y reinicia los carruseles de tasas y divisas.
+3. En una actualización silenciosa, vuelve a construir las páginas de tasas y renderiza el grupo
+   actual; si deja de existir, vuelve al grupo 0. También reconstruye el carrusel de divisas, vuelve a
+   su página 0, parpadea los valores y actualiza el indicador.
 4. Si falla con datos previos, conserva lo mostrado, indica `Sin conexión` y programa un reintento. Al
    comenzar el reintento muestra `Reintentando...` sin cubrir los datos.
 5. Si falla sin datos previos, muestra «Sin Datos» en ambas secciones y programa el reintento; el
    reintento no vuelve a mostrar el loader.
 
 Después de un éxito, limpia el reintento pendiente y programa la siguiente actualización con
-`setTimeout` recursivo, no con `setInterval`. La actualización silenciosa de envíos modifica valores
-por índice solo cuando la cantidad, el código y el nombre de cada tarjeta coinciden con la respuesta
-nueva; si difieren, vuelve a renderizar las tarjetas para conservar su asociación correcta (P8).
+`setTimeout` recursivo, no con `setInterval`. Las tarjetas visibles se renderizan desde el grupo de
+tasas activo para conservar su asociación correcta al cambiar datos (P8).
 
 ### 3.4 Dispositivo y transporte
 
@@ -150,6 +152,8 @@ La detección usa `navigator.userAgent`: `Maple2012` → `s2-maple`; `Tizen 2.4`
 - `formatShipmentValue` delega en `GSRateData.parseRate` y `GSRateData.formatShipmentRate` de
   `shared-data.js`: valores válidos menores de 1000 → dos decimales; valores `≥ 1000` → cero.
   Vacío, inválido o cero se muestra como `No disponible`.
+- `index.html` toma los primeros 12 envíos activos y válidos (código y nombre presentes) en orden de
+  filas del CSV y después los presenta ordenados por `orden`. Las divisas no tienen este límite.
 - `formatCurrencyValue`: vacío o `0` → `No disponible`; si el valor ya contiene el código, lo deja
   tal cual; si no, aplica cuatro decimales y añade el código.
 - Una tarjeta con `No disponible` recibe la clase `disabled`, que reduce tamaño de tipografía y color.
@@ -219,6 +223,7 @@ Las clases actuales del proyecto siguen las convenciones de `AGENTS.md` y no lle
 | `assets/logo/logo.svg` | `index.html`, elemento `<img>` con fallback de texto. |
 | `assets/flags/*.svg` | `index.html`; las rutas únicas de `flagMap` se precargan una vez al inicio. El resultado se conserva en memoria y se reutiliza al renderizar banderas como `background-image`. Hay 22 archivos. |
 | `assets/visuals/*.png` | `export.html`; construye la ruta desde el código del país. Hay siete imágenes. |
+| `assets/ads/ads.csv` y `assets/ads/*` | `index.html`; manifiesto `orden,activo,url` y hasta cinco imágenes locales (máximo 3 MB cada una) para el carrusel publicitario. |
 
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
 usan emojis de bandera escritos en el HTML.
@@ -272,9 +277,9 @@ corrijas al margen de una petición que los incluya. Los números P son identifi
   parámetros heredados (`?pais=honduras`, etc.) se convierten a la clave ISO al cargar datos reales.
 - **P7 — Resuelto:** ambas páginas usan `GSRateData.formatShipmentRate`; las tasas menores de 1000
   llevan dos decimales y las tasas desde 1000 no llevan decimales.
-- **P8 — Resuelto:** antes de actualizar valores por índice, `index.html` comprueba cantidad, código
-  y nombre de las tarjetas. Si cambian o reordenan países, reconstruye la rejilla. El carrusel de
-  divisas se recompone con los datos nuevos y vuelve a mostrar la página 0.
+- **P8 — Resuelto:** `index.html` reconstruye el grupo visible desde la página activa de tasas; la
+  asociación entre países y valores se conserva al actualizar datos. El carrusel de divisas se
+  recompone con los datos nuevos y vuelve a mostrar la página 0.
 - **P9 — Comportamiento intencional:** `agencyList.default.name` está vacío para que la página de
   prueba no muestre una agencia. Las pantallas Tizen de producción incluyen `?agency=<clave>`.
 - **P10 — Resuelto:** `shared-data.js` detecta si existe `activo`/`active`; `index.html` muestra un
