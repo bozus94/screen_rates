@@ -79,7 +79,7 @@ La pantalla tiene diseño fijo, calculado para 1920 × 1080; no es responsive. U
 | Región | Elementos y comportamiento |
 | --- | --- |
 | Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde naranja. Los textos destacados usan `#F4933E` como variante de prueba. |
-| Tasas | `.rates-panel` y `#rates-grid`, tarjetas `.country-card` en dos columnas; bandera, nombre y tasa quedan centrados en ambos ejes. Ocupa el 37 % del ancho y acepta los primeros 12 envíos activos en grupos de seis. |
+| Tasas | `.rates-panel` y `#rates-grid`, tarjetas `.country-card` en dos columnas; bandera de 100 × 100 px junto al nombre/tasa, borde de 3 px y 5 px de separación. Tipografía de 25 px para el país, 50 px para la tasa y 18 px para «No disponible». El fallback mide 100 × 100 px, con iniciales de 24 px, interlineado de 78 px, borde de 4 px y margen derecho de 10 px. Ocupa el 37 % del ancho y acepta los primeros 12 envíos activos en grupos de seis. |
 | Anuncios | `.ads-panel` ocupa el 61,7 % del ancho y alinea su altura con el tramo visible de las tarjetas. Lee hasta cinco filas activas por JSONP desde el endpoint Apps Script HTTPS configurado en `ADS_CSV_URL`; las URLs de imagen deben ser HTTPS directas. Cambia cada 20 s con fundido. Sin catálogo o imágenes disponibles, muestra «AVISOS PARA CLIENTES». |
 | Divisor | Texto `DIVISAS \| EXCHANGE` con separadores naranjas. |
 | Divisas | `#currencies-slide`, cuatro elementos por página de carrusel. |

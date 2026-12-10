@@ -14,6 +14,36 @@ por los bloques indicados en «Restauración». Conserva la entrada y añade la 
 - **Verificación realizada:** revisión estática del diff y restricciones ES5; `git diff --check`. No se hizo prueba visual ni en Tizen.
 - **Reversión:** restaurar en `index.html` la carga desde `assets/ads/ads.csv`, la validación de rutas con prefijo `assets/ads/` y quitar `ADS_CSV_URL` y `secureUrlPattern`; restaurar las referencias a anuncios locales en `AGENTS.md`, `README.md` y `PROJECT_CONTEXT.md`; eliminar únicamente esta entrada del log.
 
+## CHG-20261210-SHIPMENT-CARDS-001 — Reordenar y ajustar las tarjetas de envíos
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** mejorar el centrado del contenido y la lectura de nombres y tasas en las tarjetas de envíos.
+- **Cambio:** el contenido pasa a una pila vertical centrada, con bandera de 64 px, nombre de 20 px, tasa de 38 px y «No disponible» de 17 px.
+- **Compatibilidad:** solo CSS compatible con el modelo `-webkit-box`; no cambia la rejilla, el CSV, el carrusel ni la lógica ES5.
+- **Verificación realizada:** revisión estática del diff y `git diff --check`; no se hizo revisión visual ni prueba en Tizen.
+- **Reversión:** en `.country-content`, restaurar `-webkit-box-orient: horizontal`; en `.country-flag` y `.flag-fallback`, restaurar 88 px, bordes de 4 px y margen derecho de 20 px (el fallback con `line-height: 88px` y `font-size: 28px`); en `.country-info`, restaurar `width: 50%`; restaurar tamaños de 22 px, 42 px y 20 px para país, tasa y «No disponible». Restaurar la descripción anterior en `PROJECT_CONTEXT.md` y eliminar únicamente esta entrada.
+
+## CHG-20261210-SHIPMENT-CARDS-REFINE-001 — Mantener bandera y textos en horizontal
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** recuperar la distribución horizontal solicitada y reducir el espacio entre bandera y textos.
+- **Cambio:** la bandera pasa a 78 px con 10 px de separación; país, tasa y «No disponible» quedan en 21 px, 40 px y 18 px. Se centra el conjunto en horizontal con el modelo `-webkit-box`.
+- **Compatibilidad:** solo CSS compatible con Tizen; no cambia la rejilla, el CSV, el carrusel ni la lógica JavaScript.
+- **Verificación realizada:** revisión estática del diff y `git diff --check`; no se hizo revisión visual ni prueba en Tizen.
+- **Reversión:** restaurar los estilos de tarjetas de `CHG-20261210-SHIPMENT-CARDS-001`, la descripción anterior en `PROJECT_CONTEXT.md` y eliminar únicamente esta entrada.
+
+## CHG-20261210-SHIPMENT-CARDS-SIZES-001 — Documentar los tamaños actuales de las tarjetas
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html` (estilos ajustados manualmente), `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** mantener la documentación alineada con los tamaños actuales definidos manualmente en las tarjetas de envíos.
+- **Cambio:** bandera de 100 × 100 px, borde de 3 px y separación de 5 px; nombre de 25 px, tasa de 50 px y «No disponible» de 18 px. El fallback mide 100 × 100 px, con iniciales de 24 px, interlineado de 78 px, borde de 4 px y separación de 10 px.
+- **Compatibilidad:** solo documenta los valores CSS actuales; no modifica la implementación.
+- **Verificación realizada:** comparación estática de `PROJECT_CONTEXT.md` con las reglas CSS actuales y `git diff --check`.
+- **Reversión:** restaurar en `PROJECT_CONTEXT.md` la descripción de 78 px/21 px/40 px/18 px y eliminar únicamente esta entrada del log. Los estilos manuales de `index.html` no forman parte de esta reversión.
+
 ## CHG-20261209-CARD-CENTER-001 — Centrar el contenido de las tarjetas
 
 - **Fecha:** 2026-12-09
