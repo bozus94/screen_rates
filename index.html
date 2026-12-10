@@ -830,6 +830,7 @@
             var SHIPMENTS_CAROUSEL_INTERVAL = 20000;
             var ADS_CAROUSEL_INTERVAL = 20000;
             var MAX_ADS = 5;
+            var ADS_CSV_URL = "https://script.google.com/macros/s/AKfycbzyCcyLqDNSMrduMdxC3vaNqabQeUKZciyZ2KFC35xKlzp7mQwS_CYWR-S5mC0CSWD5bQ/exec";
 
             var isLoading = false;
             var retryTimer = null;
@@ -1251,13 +1252,14 @@
             function parseAdsCSV(csvText) {
                 var rows = window.GSRateData.parseCSVRows(csvText);
                 var items = [];
+                var secureUrlPattern = /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/[^\s"'<>\\]*$/i;
                 for (var i = 0; i < rows.length; i++) {
                     var row = rows[i];
                     var activeRaw = (row.activo || row.active || "").toLowerCase();
-                    var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1";
+                    var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1" || activeRaw === "SI";
                     if (!active) continue;
                     var url = trim(row.url || row.ruta || "");
-                    if (!url || url.indexOf("assets/ads/") !== 0 || url.indexOf("..") !== -1) continue;
+                    if (!secureUrlPattern.test(url)) continue;
                     var order = parseInt(row.orden || row.order || "999", 10);
                     if (isNaN(order)) order = 999;
                     items.push({ url: url, order: order });
@@ -1320,8 +1322,12 @@
             }
 
             function loadAds() {
-                var url = 'assets/ads/ads.csv?nocache=' + new Date().getTime();
-                loadViaXHR(url, function (err, csvText) {
+                if (!ADS_CSV_URL || ADS_CSV_URL.indexOf("https://") !== 0) {
+                    log('URL externa del catálogo de anuncios no configurada');
+                    return;
+                }
+                var url = ADS_CSV_URL + (ADS_CSV_URL.indexOf('?') === -1 ? '?' : '&') + 'nocache=' + new Date().getTime();
+                loadViaJSONP(url, function (err, csvText) {
                     if (err) {
                         log('No se pudo cargar la lista de anuncios: ' + err.message);
                         return;
@@ -1403,18 +1409,26 @@
                 var timeout = setTimeout(function () {
                     delete window[callbackName];
                     log('JSONP: timeout después de ' + (timeoutMs / 1000) + 's');
+                    if (script.parentNode) script.parentNode.removeChild(script);
                     callback(new Error("JSONP timeout"), null);
                 }, timeoutMs);
 
                 window[callbackName] = function (data) {
                     clearTimeout(timeout);
                     delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
                     log('JSONP: callback recibido correctamente');
                     var csvText = (typeof data === 'string') ? data : (data.data || data.contents || JSON.stringify(data));
                     callback(null, csvText);
                 };
 
                 var script = document.createElement('script');
+                script.onerror = function () {
+                    clearTimeout(timeout);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    callback(new Error("No se pudo cargar el endpoint JSONP; comprueba que Apps Script permita acceso público"), null);
+                };
                 script.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'callback=' + callbackName;
                 log('JSONP: inyectando script');
                 document.body.appendChild(script);

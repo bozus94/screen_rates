@@ -4,6 +4,16 @@ Este archivo registra cambios funcionales con un código único y los fragmentos
 para revertirlos. Para restablecer un cambio, localiza su código y sustituye los bloques actuales
 por los bloques indicados en «Restauración». Conserva la entrada y añade la fecha de reversión.
 
+## CHG-20261210-ADS-REMOTE-001 — Cargar anuncios desde URLs externas
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html`, `AGENTS.md`, `README.md`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** gestionar el catálogo de anuncios fuera del proyecto y alojar las imágenes en Cloudinary.
+- **Cambio:** `index.html` deja de solicitar `assets/ads/ads.csv`; añade `ADS_CSV_URL` para configurar el endpoint Apps Script externo, añade un parámetro anti-caché y acepta URLs directas HTTPS para imágenes. El catálogo se carga con JSONP para evitar el bloqueo CORS de la lectura XHR; errores y timeout limpian el script y el callback. Los assets locales se conservan, pero ya no los consulta el carrusel.
+- **Compatibilidad:** JavaScript ES5 y temporizadores existentes; sin dependencias ni cambio al CSV de tasas. El endpoint de anuncios debe responder JSONP con el parámetro `callback`.
+- **Verificación realizada:** revisión estática del diff y restricciones ES5; `git diff --check`. No se hizo prueba visual ni en Tizen.
+- **Reversión:** restaurar en `index.html` la carga desde `assets/ads/ads.csv`, la validación de rutas con prefijo `assets/ads/` y quitar `ADS_CSV_URL` y `secureUrlPattern`; restaurar las referencias a anuncios locales en `AGENTS.md`, `README.md` y `PROJECT_CONTEXT.md`; eliminar únicamente esta entrada del log.
+
 ## CHG-20261209-CARD-CENTER-001 — Centrar el contenido de las tarjetas
 
 - **Fecha:** 2026-12-09

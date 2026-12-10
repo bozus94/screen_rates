@@ -76,7 +76,7 @@ screen_rates/
     │   └── logo.svg        Logotipo usado por index.html
     ├── flags/              Banderas SVG usadas por index.html
     ├── visuals/            Imágenes PNG usadas por export.html
-    └── ads/                Imágenes y manifiesto CSV de anuncios de index.html
+    └── ads/                Assets heredados; el carrusel lee el CSV e imágenes desde URLs externas
 ```
 
 ## Tecnologías

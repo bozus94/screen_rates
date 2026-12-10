@@ -25,7 +25,7 @@ compartida.
 ```text
 Google Sheet → Apps Script /exec (por agencia) → CSV
                                                   ├─ index.html: XHR o JSONP → shared-data.js → envíos y divisas
-                                                  │  → tasas (12 máx., grupos de 6/20 s) + anuncios locales (20 s)
+                                                  │  → tasas (12 máx., grupos de 6/20 s) + anuncios externos (20 s)
                                                   │  → divisas (10 s), refresco (15 min)
                                                   │  → reintento tras error (60 s)
                                                   └─ export.html: XHR → shared-data.js → parseo de envíos
@@ -80,7 +80,7 @@ La pantalla tiene diseño fijo, calculado para 1920 × 1080; no es responsive. U
 | --- | --- |
 | Cabecera | Logo con fallback de texto, nombre de agencia, fecha y hora; altura 7,41 % y borde naranja. Los textos destacados usan `#F4933E` como variante de prueba. |
 | Tasas | `.rates-panel` y `#rates-grid`, tarjetas `.country-card` en dos columnas; bandera, nombre y tasa quedan centrados en ambos ejes. Ocupa el 37 % del ancho y acepta los primeros 12 envíos activos en grupos de seis. |
-| Anuncios | `.ads-panel` ocupa el 61,7 % del ancho y alinea su altura con el tramo visible de las tarjetas. Carga hasta cinco imágenes locales de 3 MB máximo desde `assets/ads/ads.csv`; cambia cada 20 s con fundido. Sin anuncios disponibles, muestra «AVISOS PARA CLIENTES». |
+| Anuncios | `.ads-panel` ocupa el 61,7 % del ancho y alinea su altura con el tramo visible de las tarjetas. Lee hasta cinco filas activas por JSONP desde el endpoint Apps Script HTTPS configurado en `ADS_CSV_URL`; las URLs de imagen deben ser HTTPS directas. Cambia cada 20 s con fundido. Sin catálogo o imágenes disponibles, muestra «AVISOS PARA CLIENTES». |
 | Divisor | Texto `DIVISAS \| EXCHANGE` con separadores naranjas. |
 | Divisas | `#currencies-slide`, cuatro elementos por página de carrusel. |
 | Estados vacíos | `#no-data-shipments` y `#no-data-currencies` muestran «Sin Datos». |
@@ -96,7 +96,7 @@ Todo el código está dentro de un único IIFE y se agrupa en bloques funcionale
 | Arranque y dispositivo | Detección del modelo, `window.onerror`, `init` y `DOMContentLoaded`; inicia reloj, agencia y carga. |
 | Utilidades y formato | `$id`, `trim`, `log`, `formatNumber`, `formatShipmentValue`, `formatCurrencyValue`. |
 | Interfaz y estado | Loader, mensajes sin datos, indicador, parpadeo de valores, diagnóstico y visibilidad de depuración. |
-| Renderizado | Precarga y caché de banderas, páginas de tasas, carrusel de anuncios locales y carrusel de divisas. |
+| Renderizado | Precarga y caché de banderas, páginas de tasas, carrusel de anuncios externos y carrusel de divisas. |
 | Datos | Mapeo de filas mediante `GSRateData.parseActiveRows`, creación de XHR, carga por XHR/JSONP, datos de prueba y selección de origen. |
 | Orquestación | `refreshData`: carga, repintado, actualización silenciosa, recuperación y reintentos. |
 | Cabecera y agencia | Fallback de logo, lectura de `?agency=`, nombre, URL CSV, fecha y reloj. |
@@ -111,7 +111,7 @@ tasas/divisas/anuncios, `shipmentsData`, `currenciesData` y `firstLoad`.
 | Actualización de datos | 15 min (`DATA_REFRESH_INTERVAL = 900000`) | Ejecuta `refreshData(true)` en silencio. |
 | Reintento | 60 s (`RETRY_INTERVAL`) | Ejecuta `refreshData(false)` tras error; conserva visible la pantalla y muestra `Reintentando...`. |
 | Carrusel de tasas | 20 s (`SHIPMENTS_CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con seis países por página. |
-| Carrusel de anuncios | 20 s (`ADS_CAROUSEL_INTERVAL`) | Avanza entre hasta cinco imágenes locales con fundido. |
+| Carrusel de anuncios | 20 s (`ADS_CAROUSEL_INTERVAL`) | Avanza entre hasta cinco imágenes externas con fundido. |
 | Carrusel de divisas | 10 s (`CAROUSEL_INTERVAL`) | Avanza a la siguiente página, con cuatro divisas por página. |
 | Reloj | 60 s | Actualiza fecha y hora de la cabecera con una compensación de +50 s. |
 | Recarga completa | `meta refresh` configurado en `3600` | Recarga la página cada hora (P14 resuelto). |
@@ -223,7 +223,8 @@ Las clases actuales del proyecto siguen las convenciones de `AGENTS.md` y no lle
 | `assets/logo/logo.svg` | `index.html`, elemento `<img>` con fallback de texto. |
 | `assets/flags/*.svg` | `index.html`; las rutas únicas de `flagMap` se precargan una vez al inicio. El resultado se conserva en memoria y se reutiliza al renderizar banderas como `background-image`. Hay 22 archivos. |
 | `assets/visuals/*.png` | `export.html`; construye la ruta desde el código del país. Hay siete imágenes. |
-| `assets/ads/ads.csv` y `assets/ads/*` | `index.html`; manifiesto `orden,activo,url` y hasta cinco imágenes locales (máximo 3 MB cada una) para el carrusel publicitario. |
+| `ADS_CSV_URL` en `index.html` | URL HTTPS del endpoint Apps Script público de anuncios; responde JSONP usando el parámetro `callback`. Cada fila activa contiene `orden,activo,url`, y `url` debe ser una dirección HTTPS directa de imagen. |
+| `assets/ads/` | Assets heredados conservados en el repositorio; el carrusel ya no los consulta. |
 
 `export.html` no usa las banderas SVG: muestra el código como texto. `themes.html` y `rules.html`
 usan emojis de bandera escritos en el HTML.

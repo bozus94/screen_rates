@@ -30,7 +30,7 @@ Live Server en el puerto `5504`. No instales herramientas o dependencias para tr
 | Cabecera vacía en `/index.html` sin `?agency=` | Comportamiento intencional de la página de prueba. Las pantallas de producción incluyen `?agency=<clave>`; no añadas un nombre por defecto. |
 | Añadir una bandera | `assets/flags/<iso>.svg` y la entrada correspondiente en `flagMap` de `index.html`. |
 | Añadir la imagen de una tarjeta exportable | `assets/visuals/<codigo>.png`, con el código en minúsculas. |
-| Añadir o cambiar anuncios de la pantalla | Hasta cinco imágenes de máximo 3 MB en `assets/ads/` y filas en `assets/ads/ads.csv` (`orden`, `activo`, `url` local). |
+| Añadir o cambiar anuncios de la pantalla | Configura la URL HTTPS pública del endpoint Apps Script en `ADS_CSV_URL` de `index.html`; edita las filas `orden,activo,url` en la hoja externa y usa URLs HTTPS directas de las imágenes (por ejemplo, Cloudinary). Apps Script debe responder JSONP mediante `callback`. |
 | Cambiar el formato de tasas de envío | `shared-data.js` (`formatShipmentRate`); se consume en `index.html` y `export.html`. Mantén en ambas páginas sus mensajes de valor no disponible. |
 | Cambiar el formato de divisas | `formatCurrencyValue` en `index.html`; no comparte la regla de tasas de envío. |
 | Probar sin red | `USE_MOCK = true` en `index.html`; los datos de prueba están en `MOCK_DATA`. |
