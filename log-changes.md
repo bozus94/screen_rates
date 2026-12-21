@@ -1,5 +1,25 @@
 # Registro de cambios
 
+## CHG-20261210-ADS-RELATIVE-PATH-001 — Servir anuncios desde la ruta relativa del proyecto
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html`, `assets/ads/README.md`, `README.md` y esta entrada.
+- **Motivo:** cargar imágenes del mismo despliegue que la pantalla y evitar depender de un dominio externo fijo.
+- **Cambio:** `ADS_PATH` usa `assets/ads/`, relativo a `index.html`. El CSV sigue determinando qué archivos cargar mediante `activo`/`active`; solo las filas activas se incorporan al carrusel (máximo cinco) y cada imagen se solicita al mostrarse.
+- **Compatibilidad:** se mantienen el contrato CSV, la lectura JSONP, el fundido, la precarga con `Image` y la lógica ES5. Las URLs HTTPS completas siguen siendo válidas.
+- **Verificación realizada:** revisión estática del path y del filtro activo; `git diff --check`. No se hizo prueba visual en navegador/Tizen.
+- **Reversión:** restaurar en `index.html` la URL HTTPS previa de `ADS_PATH`; restaurar las descripciones del path en `README.md` y `assets/ads/README.md`, y retirar únicamente esta entrada.
+
+## CHG-20261210-ADS-LOCAL-PATH-001 — Resolver nombres de anuncios desde assets del proyecto
+
+- **Fecha:** 2026-12-10
+- **Archivos:** `index.html`, `assets/ads/README.md`, `AGENTS.md`, `README.md`, `PROJECT_CONTEXT.md` y esta entrada.
+- **Motivo:** permitir que el CSV externo de anuncios use nombres de archivo y que las imágenes se publiquen con el proyecto.
+- **Cambio:** se añadió `ADS_PATH` con la ruta pública de Cloudflare Workers indicada. Las filas activas aceptan nombres de imagen y los convierten en URL completas, codificando espacios y caracteres acentuados; se mantienen aceptadas las URLs HTTPS existentes para compatibilidad. Se documentó `assets/ads/` para guardar las imágenes.
+- **Compatibilidad:** JavaScript ES5, JSONP y columnas CSV existentes (`orden,activo,url`) se conservan. No cambia la carga de tasas ni la presentación.
+- **Verificación realizada:** revisión estática del parseo de nombres y URLs HTTPS y del path configurado. No se ejecutó prueba en navegador/Tizen.
+- **Reversión:** retirar `ADS_PATH` y `fileNamePattern` de `index.html` y restaurar el filtro que solo admite URLs HTTPS en `parseAdsCSV`. Revertir las descripciones de anuncios en `AGENTS.md`, `README.md` y `PROJECT_CONTEXT.md`, eliminar `assets/ads/README.md` y retirar únicamente esta entrada.
+
 Este archivo registra cambios funcionales con un código único y los fragmentos previos necesarios
 para revertirlos. Para restablecer un cambio, localiza su código y sustituye los bloques actuales
 por los bloques indicados en «Restauración». Conserva la entrada y añade la fecha de reversión.
