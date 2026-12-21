@@ -833,6 +833,7 @@
             var ADS_CAROUSEL_INTERVAL = 20000;
             var MAX_ADS = 5;
             var ADS_CSV_URL = "https://script.google.com/macros/s/AKfycbzyCcyLqDNSMrduMdxC3vaNqabQeUKZciyZ2KFC35xKlzp7mQwS_CYWR-S5mC0CSWD5bQ/exec";
+            var ADS_PATH = "assets/ads/";
 
             var isLoading = false;
             var retryTimer = null;
@@ -1255,13 +1256,18 @@
                 var rows = window.GSRateData.parseCSVRows(csvText);
                 var items = [];
                 var secureUrlPattern = /^https:\/\/[a-z0-9.-]+(?::[0-9]+)?\/[^\s"'<>\\]*$/i;
+                var fileNamePattern = /^[a-z0-9][a-z0-9._ \u00c0-\u024f-]*\.(?:png|jpe?g|webp|gif)$/i;
                 for (var i = 0; i < rows.length; i++) {
                     var row = rows[i];
                     var activeRaw = (row.activo || row.active || "").toLowerCase();
                     var active = activeRaw === "si" || activeRaw === "sí" || activeRaw === "true" || activeRaw === "1" || activeRaw === "SI";
                     if (!active) continue;
                     var url = trim(row.url || row.ruta || "");
-                    if (!secureUrlPattern.test(url)) continue;
+                    if (fileNamePattern.test(url)) {
+                        url = ADS_PATH + encodeURIComponent(url);
+                    } else if (!secureUrlPattern.test(url)) {
+                        continue;
+                    }
                     var order = parseInt(row.orden || row.order || "999", 10);
                     if (isNaN(order)) order = 999;
                     items.push({ url: url, order: order });

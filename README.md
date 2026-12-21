@@ -20,6 +20,11 @@ El proyecto no tiene proceso de compilación, gestor de paquetes, tests ni pipel
 
 Las páginas no están enlazadas entre sí; se accede a cada una por su URL.
 
+En el CSV externo de anuncios, `url` contiene el nombre del archivo (por ejemplo, `horario.png`).
+La pantalla concatena ese nombre con `assets/ads/` mediante `ADS_PATH` de `index.html`; las imágenes correspondientes
+deben estar en esa carpeta y publicadas con el sitio. `ADS_CSV_URL` sigue apuntando al catálogo
+Apps Script.
+
 ## Datos y funcionamiento
 
 `index.html` y `export.html` consultan CSV publicados por Web Apps de Google Apps Script, conectados
@@ -76,7 +81,7 @@ screen_rates/
     │   └── logo.svg        Logotipo usado por index.html
     ├── flags/              Banderas SVG usadas por index.html
     ├── visuals/            Imágenes PNG usadas por export.html
-    └── ads/                Assets heredados; el carrusel lee el CSV e imágenes desde URLs externas
+    └── ads/                Imágenes de anuncios referenciadas por nombre en el CSV externo
 ```
 
 ## Tecnologías
